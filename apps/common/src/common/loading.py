@@ -1,7 +1,8 @@
 from common.Simulation import Simulation
+from .converters import CONVERTERS
 import csv
 from .metrics import filter_metric, max_value, RESOURCE_METRICS
-from .parsing import parse_baseline, parse_inputdeck
+from .parsing import parse_baseline
 
 def load_one_simulation(path: str):
   with open(path, newline="") as file:
@@ -18,7 +19,7 @@ def load_one_simulation(path: str):
 
   return cpu_values, memory_values, cpu_times, memory_times
 
-def load_simulations(path, debug = False):
+def load_simulations(path, debug = False, converter = CONVERTERS["lammps"]):
   simulations: list[Simulation] = []
 
   path_manifest = path / "lammps_results" / "summary.csv"
@@ -52,7 +53,7 @@ def load_simulations(path, debug = False):
     path_baseline = path_profiles / problem / job_id / "ldms_baseline.csv"
 
     inputdeck_str: str = path_inputdeck.read_text(encoding="utf-8")
-    inputdeckcontent: list[Feature] = parse_inputdeck(inputdeck_str)
+    inputdeckcontent: list[Feature] = converter.parse(inputdeck_str)
 
     cpu_values, memory_values, cpu_times, memory_times = (
       load_one_simulation(path_profile)

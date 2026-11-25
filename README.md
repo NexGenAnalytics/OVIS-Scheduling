@@ -21,6 +21,14 @@ source .venv/bin/activate # for Linux and Mac
 
 See [this README](./data/README.md).
 
+### Converters
+
+You can precise the converter with: `--converter [name]`.
+List of current converters: `lammps`.
+You can do it for `predicter`, `similarity` and `visualizer` apps.
+Example: `(.venv) predicter --converter [name] {rest of the command}`.
+By default the converter is `lammps`.
+
 ### Work session
 
 ```bash
@@ -47,6 +55,19 @@ See [this README](./data/README.md).
 (.venv) scheduler
 # WIP
 # List some code to update: starting with '_'.
+
+(.venv) similarity build --simu [path] --distance [name]
+# Build the index once.
+# similarity build --simu data/ --distance learned_weights
+# similarity build --simu data/ --distance forest
+
+(.venv) similarity evaluate --simu [path]
+# Measures accuracy, standalone benchmark.
+# similarity evaluate --simu data/
+
+(.venv) similarity nearest --input [path] --particle-count [m] --k [n]
+# Predicts for one deck.
+# similarity nearest --input data/input-decks/lammps/in.eam_cu_256k_080k --particle-count 256000 --k 3
 
 (.venv) visualizer --hmemory
 # Max memory histogram.
