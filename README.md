@@ -67,7 +67,7 @@ By default the converter is `lammps`.
 
 (.venv) similarity nearest --input [path] --particle-count [m] --k [n]
 # Predicts for one deck.
-# similarity nearest --input data/input-decks/lammps/in.eam_cu_256k_080k --particle-count 256000 --k 3
+# similarity nearest --input data/lammps_input_decks/in.lj_base_256k_160k --particle-count 256000 --k 3
 
 (.venv) visualizer --hmemory
 # Max memory histogram.
@@ -114,6 +114,7 @@ flowchart TB
   K["Hasher"]:::wip
   L["Scheduler"]:::wip
   M["LAMMPS inputs"]
+  N["Similarity"]:::apps
 
   A --> B --> |create| G
   B --> |use| E
@@ -130,3 +131,8 @@ flowchart TB
   classDef table fill:#02BAF7
   classDef wip fill:#0DD63C
 ```
+
+
+## TODO
+- only one function to save and load models please
+- only one function to load `saved = joblib.load(model_path)`

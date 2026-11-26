@@ -1,3 +1,6 @@
+import joblib
+from .Match import Match
+from pathlib import Path
 from .SimilarityIndex import SimilarityIndex
 
 UNITS = {"memory": "kB", "cpu": "cores", "duration": "s"}
@@ -14,6 +17,9 @@ def query(
   """
   TODO - WIP
   """
+
+
+
   print("TODO")
 
 def display_nearest(

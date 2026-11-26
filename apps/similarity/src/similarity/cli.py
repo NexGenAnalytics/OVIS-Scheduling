@@ -1,9 +1,12 @@
 import argparse
 from .buildindex import build_index_main
+from common.loading import load_simulations
+from .Dataset import Dataset
 from .distances import DISTANCES
 from .evaluate import display_evaluation
 from .nearest import display_nearest
 from pathlib import Path
+from .profile import build_dataset
 
 DEFAULT_PATH_INDEX = Path("outputs/similarity/index.joblib")
 
@@ -31,15 +34,22 @@ def init_parser() -> argparse.Namespace:
   args = parser.parse_args()
   return args
 
+def load_dataset(path: str) -> Dataset:
+  simulations = load_simulations(path)
+  dataset = build_dataset(simulations)
+  return dataset
+
 def main() -> None:
   print("SI, start")
 
   args = init_parser()
 
   if args.command == "evaluate":
-    display_evaluation(args.simu)
+    dataset = load_dataset(args.simu)
+    display_evaluation(dataset)
   elif args.command == "build":
-    build_index_main(DEFAULT_PATH_INDEX, args.simu, args.distance)
+    dataset = load_dataset(args.simu)
+    build_index_main(dataset, args.distance, DEFAULT_PATH_INDEX)
   elif args.command == "nearest":
     display_nearest(DEFAULT_PATH_INDEX, args.input, args.particle_count, args.k)
   else:

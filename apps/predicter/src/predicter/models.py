@@ -83,5 +83,5 @@ MODEL_FACTORIES: dict[str, ModelFactory] = {
   "mlp": create_mlp,
   "random_forest": create_random_forest,
   "extra_trees": create_extra_trees,
-  "hist_gb": create_hist_gradient_boosting,
+  # "hist_gb": create_hist_gradient_boosting,
 }
