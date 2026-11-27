@@ -7,7 +7,20 @@ class Dataset:
   families: list[str]
   X: np.ndarray
   particle_counts: np.ndarray
-  # Measured peak per-node job memory (kB), peak CPU (cores) and duration (s) per run.
+  # Measured maximum active memory (kB), maximum CPU (cores) and duration (s).
   observed: np.ndarray
   # Divisors that make each resource comparable across run sizes.
   scales: np.ndarray
+  columns: tuple[str, ...]
+
+  @property
+  def feature_names(self) -> tuple[str, ...]:
+    return (*self.columns, *(f"{name}:present" for name in self.columns), "particle_count")
+
+  @property
+  def targets(self) -> np.ndarray:
+    return np.log(self.observed / self.scales)
+
+  @property
+  def log_atoms(self) -> np.ndarray:
+    return np.log(self.particle_counts)

@@ -6,3 +6,7 @@ class Match:
   distance: float
   cutoff: float
   predicted: float
+
+  @property
+  def matched(self) -> bool:
+    return self.distance <= self.cutoff
