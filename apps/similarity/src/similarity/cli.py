@@ -7,6 +7,7 @@ from .evaluate import display_evaluation
 from .nearest import display_nearest
 from pathlib import Path
 from .profile import build_dataset
+from .work import find_total_steps
 
 DEFAULT_PATH_INDEX = Path("outputs/similarity/index.joblib")
 
@@ -34,10 +35,14 @@ def init_parser() -> argparse.Namespace:
   args = parser.parse_args()
   return args
 
-def load_dataset(path: str) -> Dataset:
+def load_dataset(path: Path) -> Dataset:
   simulations = load_simulations(path)
-  dataset = build_dataset(simulations)
-  return dataset
+  deck_dir = path / "lammps_input_decks"
+  steps_by_name = {
+    name: find_total_steps((deck_dir / f"in.{name}").read_text(encoding="utf-8"))[0]
+    for name in {simulation.name for simulation in simulations}
+  }
+  return build_dataset(simulations, steps_by_name)
 
 def main() -> None:
   print("SI, start")
