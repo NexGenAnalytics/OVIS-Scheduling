@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from .Feature import Feature
 from collections import defaultdict
 import csv
@@ -12,8 +13,7 @@ def parse_baseline(content: str) -> dict[int, dict[str, float]]:
     baseline[comp_id][row["metric"]] = float(row["value"])
   return dict(baseline)
 
-def parse_inputdeck(content: str) -> list[Feature]:
-  features: list[Feature] = []
+def parse_inputdeck_commands(content: str) -> Iterator[tuple[str, list[str]]]:
   pending = ""
 
   for line_number, line in enumerate(content.splitlines(), start=1):
@@ -32,6 +32,15 @@ def parse_inputdeck(content: str) -> list[Feature]:
 
     command, *arguments = tokens
 
+    yield command, arguments
+
+  if pending:
+    raise ValueError("Unterminated input-deck continuation")
+
+def parse_inputdeck(content: str) -> list[Feature]:
+  features: list[Feature] = []
+
+  for command, arguments in parse_inputdeck_commands(content):
     feature = None
     match command:
       case "units" | "atom_style" | "thermo" | "timestep":
@@ -53,8 +62,5 @@ def parse_inputdeck(content: str) -> list[Feature]:
 
     if feature is not None:
       features.append(feature)
-
-  if pending:
-    raise ValueError("Unterminated input-deck continuation")
 
   return features

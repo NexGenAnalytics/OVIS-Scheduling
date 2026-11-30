@@ -1,6 +1,6 @@
 from common.metrics import RESOURCE_METRICS
 from common.parsing import parse_inputdeck
-from .decker import define_deck
+from common.decker import define_deck
 import joblib
 import numpy as np
 from pathlib import Path

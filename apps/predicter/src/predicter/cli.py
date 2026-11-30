@@ -3,7 +3,7 @@ from .benchmark import display_benchmark, ModelBenchmark, run_benchmark
 from common.loading import load_simulations
 from common.metrics import RESOURCE_METRICS
 from common.Simulation import Simulation
-from .decker import numeric_features
+from common.decker import numeric_features
 from .evaluation import evaluate_predictions
 import matplotlib.pyplot as plt
 from .models import RANDOM_SEED

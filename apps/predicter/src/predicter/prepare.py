@@ -1,5 +1,5 @@
 from common.Simulation import Simulation
-from .decker import define_deck
+from common.decker import define_deck
 import numpy as np
 
 def prepare_dataset(
