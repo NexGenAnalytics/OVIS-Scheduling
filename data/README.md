@@ -31,3 +31,5 @@ data/
 | ------------------ | ---------------- | ---------------------------- | ------------------------ |
 | `ldms_data_v1.zip` | 262              | 238                          | 0                        |
 | `ldms_data_v2.zip` | 266              | 540                          | 291                      |
+
+To collect new data on the cluster and package a new archive, see [scripts/README.md](../scripts/README.md).
