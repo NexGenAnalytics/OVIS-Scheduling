@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from .Feature import Feature
+from .feature import Feature
 from collections import defaultdict
 import csv
 from io import StringIO

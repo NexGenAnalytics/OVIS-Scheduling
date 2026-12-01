@@ -2,80 +2,35 @@
 
 Predicts a deck's peak memory, CPU and duration from the most similar measured runs. Runs come from `common.loading`, which keeps only runs with an idle memory baseline.
 
-## Regressors (`regressors.py`)
+## How a prediction is made
 
-Baselines that `similarity evaluate` cross-validates against the neighbor methods.
+1. The deck is parsed into the fixed feature vector (`DECK_FEATURE_NAMES` plus particle count).
+2. For each resource, a fitted distance ranks every known run by similarity to the deck.
+3. The prediction is the inverse-distance-weighted average of the `k` nearest runs' targets. Memory and CPU are predicted directly; duration is predicted per atom-step and scaled back by the deck's particle count times its total steps.
+4. If even the nearest run is farther than the resource's cutoff, the answer is "no good match". The cutoff is the 90th percentile of nearest-run distances when each deck is held out, so about 10% of new variants of known families are flagged.
 
-- **Dummy:** A simple baseline that ignores the input features and always
-predicts a fixed value, such as the mean target value. It helps assess whether
-more complex models add value.
+## Distances (`distances.py`)
 
-```mermaid
-flowchart LR
-    A["Past durations: 8, 10, 12"] --> B["Calculate mean: 10"]
-    B --> C["Predict 10 for every new task"]
+- `forest`: 1 minus the share of trees in which two decks land in the same leaf of an extra-trees model trained on the target. This is the default and the most accurate.
+- `learned_weights`: weighted L1 over standardized features, with non-negative weights fitted to predict how far apart two runs' targets are.
+- `euclidean`: unweighted distance over standardized features.
+- `changed_params`: the number of features that differ.
+
+## Commands
+
+```bash
+similarity evaluate                    # cross-validate every distance and regressor
+similarity build --distance forest     # fit on all runs, save outputs/similarity/index.joblib
+similarity nearest --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000 --k 3
 ```
 
-- **Ridge:** A linear regression model with a penalty that shrinks coefficients,
-reducing overfitting and improving stability when features are correlated.
+## Evaluation (`evaluate.py`)
 
-```mermaid
-flowchart LR
-    A["Task features"] --> B["Multiply by learned weights"]
-    B --> C["Add results + intercept"]
-    C --> D["Predicted duration"]
-    E["Training penalizes large weights"] -.-> B
-```
+Each method is scored in two cross-validated scenarios:
 
-- **MLP:** A multilayer perceptron, or neural network, that learns nonlinear
-relationships through layers of interconnected neurons.
+- **New variant of a known family:** all repeat runs of a deck are held out together.
+- **Unseen family:** every deck of a family (the problem-name prefix, such as `lj_base`) is held out together.
 
-```mermaid
-flowchart LR
-    A["Feature 1"] --> C(("Neuron"))
-    A --> D(("Neuron"))
-    B["Feature 2"] --> C
-    B --> D
-    C --> E(("Neuron"))
-    D --> E
-    E --> F["Predicted duration"]
-```
+Columns are median relative error, the share within ±20%, the share underestimated by more than 20% (the costly error, because it causes an OOM kill), the Spearman correlation between nearest distance and error, the share flagged as no match, and the median error of the runs that matched.
 
-- **Random forest:** An ensemble of decision trees trained on different random
-samples of the data. Averaging their predictions improves robustness and
-reduces overfitting.
-
-```mermaid
-flowchart LR
-    A["Task features"] --> B["Tree 1 → 8"]
-    A --> C["Tree 2 → 10"]
-    A --> D["Tree 3 → 12"]
-    B --> E["Average → 10"]
-    C --> E
-    D --> E
-```
-
-- **Extra trees:** An ensemble similar to a random forest, but with more
-randomness when choosing tree splits. This often makes training faster and
-reduces prediction variance.
-
-```mermaid
-flowchart LR
-    A["Task features"] --> B["Randomized tree 1 → 7"]
-    A --> C["Randomized tree 2 → 10"]
-    A --> D["Randomized tree 3 → 13"]
-    B --> E["Average → 10"]
-    C --> E
-    D --> E
-```
-
-- **Hist GB:** Histogram-based gradient boosting builds trees sequentially, with
-each tree correcting errors from the previous ones. Grouping feature values into
-bins makes training efficient.
-
-```mermaid
-flowchart LR
-    A["Starting prediction: 10"] --> B["Tree 1 correction: +3"]
-    B --> C["Tree 2 correction: −1"]
-    C --> D["Final prediction: 12"]
-```
+The regressors in `regressors.py` (mean dummy, ridge, MLP, random forest, extra trees) are baselines for the neighbor methods. They predict the same log targets from the same features.

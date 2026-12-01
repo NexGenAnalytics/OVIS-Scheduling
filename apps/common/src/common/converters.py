@@ -1,4 +1,4 @@
-from common.Feature import Feature
+from common.feature import Feature
 from common.decker import DECK_FEATURE_NAMES, define_deck, find_total_steps
 from common.parsing import parse_inputdeck
 

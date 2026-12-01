@@ -3,10 +3,11 @@
 """Fetch per-job LDMS metric time series from DSOS, one un-aggregated CSV per job."""
 
 import argparse
-import traceback
-from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Tuple
+from collections.abc import Callable, Iterable
 from functools import partial
 from pathlib import Path
+import traceback
+from typing import NamedTuple
 
 import pandas as pd
 import yaml
@@ -46,56 +47,47 @@ QueryFn = Callable[[str], pd.DataFrame]
 
 class MetricSpec(NamedTuple):
     schema: str
-    columns: Tuple[str, ...]
+    columns: tuple[str, ...]
     derive: Deriver
     unit: str
 
 
-def gauge(*columns: str) -> Deriver:
-    """Read columns that already hold the value, such as memory in use, summing them if several."""
-    return lambda df: sum(df[column].astype(float) for column in columns)
+def gauge(*columns: str) -> MetricSpec:
+    """Memory columns that already hold the value, summed if several."""
+    return MetricSpec(MEM_SCHEMA, columns, lambda df: sum(df[column].astype(float) for column in columns), "kB")
 
 
-def difference(minuend: str, subtrahend: str) -> Deriver:
-    """Subtract one gauge column from another, such as MemTotal - MemAvailable."""
-    return lambda df: df[minuend].astype(float) - df[subtrahend].astype(float)
+def difference(minuend: str, subtrahend: str) -> MetricSpec:
+    """One memory column minus another, such as MemTotal - MemAvailable."""
+    return MetricSpec(MEM_SCHEMA, (minuend, subtrahend),
+                      lambda df: df[minuend].astype(float) - df[subtrahend].astype(float), "kB")
 
 
-def rate(*columns: str, scale: float = 1.0) -> Deriver:
-    """Differentiate monotonic counters, such as CPU jiffies, into a per-second rate."""
+def cpu_rate(*columns: str) -> MetricSpec:
+    """CPU jiffy counters differentiated into cores in use."""
     def derive(df: pd.DataFrame) -> pd.Series:
         total = sum(df[column].astype(float) for column in columns)
-        return total.diff() / df["timestamp"].diff() / scale
-    return derive
+        # procstat counts USER_HZ (100 per second) jiffies.
+        return total.diff() / df["timestamp"].diff() / 100.0
+    return MetricSpec(CPU_SCHEMA, columns, derive, "cores")
 
 
 # Add a metric by adding a row here; nothing downstream needs to change.
-METRICS: Dict[str, MetricSpec] = {
-    "mem_active_kb": MetricSpec(MEM_SCHEMA, ("Active",), gauge("Active"), "kB"),
+METRICS: dict[str, MetricSpec] = {
+    "mem_active_kb": gauge("Active"),
     # Node-wide meminfo: anon + shmem approximates the job's resident memory on an exclusive node.
-    "mem_anon_kb": MetricSpec(MEM_SCHEMA, ("AnonPages",), gauge("AnonPages"), "kB"),
-    "mem_anon_huge_kb": MetricSpec(MEM_SCHEMA, ("AnonHugePages",), gauge("AnonHugePages"), "kB"),
-    "mem_shmem_kb": MetricSpec(MEM_SCHEMA, ("Shmem",), gauge("Shmem"), "kB"),
-    "mem_used_kb": MetricSpec(MEM_SCHEMA, ("MemTotal", "MemAvailable"), difference("MemTotal", "MemAvailable"), "kB"),
-    "mem_kernel_kb": MetricSpec(MEM_SCHEMA, ("PageTables", "SUnreclaim"), gauge("PageTables", "SUnreclaim"), "kB"),
-    "mem_committed_kb": MetricSpec(MEM_SCHEMA, ("Committed_AS",), gauge("Committed_AS"), "kB"),
-    "mem_cached_kb": MetricSpec(MEM_SCHEMA, ("Cached",), gauge("Cached"), "kB"),
-    # procstat counts USER_HZ jiffies, so a scale of 100 gives cores in use.
-    "cpu_cores_used": MetricSpec(CPU_SCHEMA, ("user", "sys"), rate("user", "sys", scale=100.0), "cores"),
+    "mem_anon_kb": gauge("AnonPages"),
+    "mem_anon_huge_kb": gauge("AnonHugePages"),
+    "mem_shmem_kb": gauge("Shmem"),
+    "mem_used_kb": difference("MemTotal", "MemAvailable"),
+    "mem_kernel_kb": gauge("PageTables", "SUnreclaim"),
+    "mem_committed_kb": gauge("Committed_AS"),
+    "mem_cached_kb": gauge("Cached"),
+    "cpu_cores_used": cpu_rate("user", "sys"),
 }
 
-# Metric names used by older manifests.
-ALIASES = {"Active": "mem_active_kb", "CPU": "cpu_cores_used"}
 
-
-def resolve(name: str) -> str:
-    canonical = ALIASES.get(name, name)
-    if canonical not in METRICS:
-        raise KeyError(f"unknown metric '{name}'; known metrics: {', '.join(sorted(METRICS))}")
-    return canonical
-
-
-def load_manifest(path: Path) -> Tuple[List[str], Dict[int, dict]]:
+def load_manifest(path: Path) -> tuple[list[str], dict[int, dict]]:
     """Validated manifest as (canonical metric names, {job_id: job config})."""
     cfg = yaml.safe_load(Path(path).read_text()) or {}
     metrics = cfg.get("metrics") or []
@@ -114,8 +106,11 @@ def load_manifest(path: Path) -> Tuple[List[str], Dict[int, dict]]:
             raise ValueError(f"{path}: job {job_id} is missing {', '.join(missing)}")
         parsed[int(job_id)] = job_cfg
 
-    # Resolve up front so a typo fails before the first query runs.
-    return [resolve(metric) for metric in metrics], parsed
+    # Check up front so a typo fails before the first query runs.
+    unknown = sorted(set(metrics) - METRICS.keys())
+    if unknown:
+        raise ValueError(f"{path}: unknown metrics {', '.join(unknown)}; known metrics: {', '.join(sorted(METRICS))}")
+    return metrics, parsed
 
 
 def run_query(cont, sql: str) -> pd.DataFrame:
@@ -146,7 +141,7 @@ def timestamp_to_seconds(series: pd.Series) -> pd.Series:
 
 def fetch_metric(query: QueryFn, job_id: int, name: str) -> pd.DataFrame:
     """Every sample of one metric for one job, one row per (timestamp, component)."""
-    spec = METRICS[resolve(name)]
+    spec = METRICS[name]
     raw = query(build_select(spec, job_id))
 
     if raw.empty:
@@ -162,7 +157,7 @@ def fetch_metric(query: QueryFn, job_id: int, name: str) -> pd.DataFrame:
     df["value"] = pd.concat([spec.derive(group) for _, group in groups])
 
     df["job_id"] = job_id
-    df["metric"] = resolve(name)
+    df["metric"] = name
     df["unit"] = spec.unit
 
     # A rate is undefined at a component's first sample; drop it rather than invent a zero.
@@ -228,7 +223,7 @@ def manifest_fields(job_cfg: dict) -> dict:
     return {column: job_cfg.get(column, "") for column in MANIFEST_COLUMNS}
 
 
-def refresh_summary(summary: pd.DataFrame, jobs: Dict[int, dict]) -> pd.DataFrame:
+def refresh_summary(summary: pd.DataFrame, jobs: dict[int, dict]) -> pd.DataFrame:
     """Re-copy manifest fields (such as newly recorded particle counts) into the summary rows of these jobs."""
     fields = pd.DataFrame([{"job_id": job_id, **manifest_fields(cfg)} for job_id, cfg in jobs.items()]).set_index("job_id")
     summary = summary.set_index("job_id").astype(object)
@@ -254,7 +249,7 @@ def summarize(job_id: int, job_cfg: dict, tidy: pd.DataFrame, out_csv, status: s
     }
 
 
-def process_job(query: QueryFn, job_id: int, job_cfg: dict, metrics: List[str], data_dir: Path) -> dict:
+def process_job(query: QueryFn, job_id: int, job_cfg: dict, metrics: list[str], data_dir: Path) -> dict:
     tidy = collect_job(query, job_id, metrics)
 
     if tidy.empty:
@@ -274,7 +269,7 @@ def process_job(query: QueryFn, job_id: int, job_cfg: dict, metrics: List[str], 
     return summarize(job_id, job_cfg, tidy, out_csv, "ok")
 
 
-def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Write one un-aggregated CSV of LDMS metrics per job in a manifest.",
     )
@@ -289,7 +284,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: Optional[List[str]] = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     metrics, jobs = load_manifest(args.manifest)
     summary_csv = args.data_dir / "summary.csv"

@@ -1,7 +1,10 @@
+from collections.abc import Iterator
 import ast
 import math
 import operator
 import re
+
+from common.feature import Feature
 
 def resolve_token(value: str, variables: dict[str, str]) -> str | None:
     """Resolve scalar variable aliases without evaluating input-deck code."""
@@ -26,7 +29,7 @@ def resolve_scalar(value: str, variables: dict[str, str]) -> float | None:
     decks.
     """
     binary = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
-                        ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod}
+              ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod}
     remaining_nodes = 4096
 
     def number(expression: str, seen: frozenset[str]) -> float:
@@ -72,7 +75,6 @@ def resolve_scalar(value: str, variables: dict[str, str]) -> float | None:
     except (ValueError, SyntaxError, ArithmeticError, TypeError, RecursionError):
         return None
 
-
 def update_variable(arguments: list[str], variables: dict[str, str]) -> None:
     if len(arguments) < 2:
         return
@@ -90,3 +92,12 @@ def update_variable(arguments: list[str], variables: dict[str, str]) -> None:
         variables[name] = re.sub(r"\$\{[A-Za-z_][A-Za-z_0-9]*\}", substitute, expression)
     else:
         variables.pop(name, None)
+
+def with_variables(inputdeck: list[Feature]) -> Iterator[tuple[Feature, dict[str, str]]]:
+    """Each non-variable command, with the variables defined before it."""
+    variables: dict[str, str] = {}
+    for feature in inputdeck:
+        if feature.command == "variable":
+            update_variable(feature.arguments, variables)
+        else:
+            yield feature, variables

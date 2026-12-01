@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from common.converters import CONVERTERS
-from common.Simulation import Simulation
+from common.simulation import Simulation
 from common.parsing import parse_inputdeck
 
 from similarity.buildindex import build_index, save_index

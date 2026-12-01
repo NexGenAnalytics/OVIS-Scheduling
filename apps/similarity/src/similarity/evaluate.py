@@ -5,13 +5,11 @@ import numpy as np
 from scipy.stats import spearmanr
 from sklearn.dummy import DummyRegressor
 from sklearn.model_selection import GroupKFold
-from sklearn.multioutput import MultiOutputRegressor
 
-from .regressors import MODEL_FACTORIES, RANDOM_SEED
-from .Dataset import Dataset
+from .dataset import Dataset
 from .distances import DISTANCES, LearnedWeights, nearest
-from .family import fit_families
 from .profile import RESOURCES, from_targets
+from .regressors import MODEL_FACTORIES, RANDOM_SEED
 
 N_FOLDS = 10
 NEIGHBOR_COUNTS = (1, 3)
@@ -65,23 +63,16 @@ def _cross_validate(dataset: Dataset, scenario: str, resource: int):
 
     for train, test in _folds(dataset, scenario):
         X_train, X_test = dataset.X[train], dataset.X[test]
-        families = fit_families([dataset.families[i] for i in train], dataset.log_atoms[train], y[train])
         for name, distance_class in DISTANCES.items():
             matrix = distance_class().fit(X_train, y[train]).pairwise(X_test, X_train)
             for row, index in zip(matrix, test):
                 for k in NEIGHBOR_COUNTS:
                     predictions[f"{name} k={k}"][index], _ = nearest(row, y[train], k)
-                # Route to the nearest run's family and apply that family's model.
-                family = dataset.families[train[np.argmin(row)]]
-                predictions[f"{name} family"][index] = families[family].predict(dataset.log_atoms[index])
-                for method in (*(f"{name} k={k}" for k in NEIGHBOR_COUNTS), f"{name} family"):
-                    nearest_distances[method][index] = row.min()
+                    nearest_distances[f"{name} k={k}"][index] = row.min()
         for name, factory in MODEL_FACTORIES.items():
-            # The branch's MLP discards constant features before fitting.
+            # The MLP's VarianceThreshold rejects a fold where every feature is constant.
             model = DummyRegressor() if name == "mlp" and not np.any(np.ptp(X_train, axis=0)) else factory()
-            y_train = y[train, None] if isinstance(model, MultiOutputRegressor) else y[train]
-            model.fit(X_train, y_train)
-            predictions[f"regressor {name}"][test] = np.asarray(model.predict(X_test)).reshape(-1)
+            predictions[f"regressor {name}"][test] = model.fit(X_train, y[train]).predict(X_test)
 
     return predictions, nearest_distances
 
@@ -134,15 +125,16 @@ def repeat_spread(dataset: Dataset) -> list[tuple[str, np.ndarray]]:
         groups[name].append(index)
     spreads = []
     for name, indices in groups.items():
-        if len(indices) < 2: continue
+        if len(indices) < 2:
+            continue
         runs = dataset.observed[indices]
         spreads.append((name, runs.max(axis=0) / runs.min(axis=0) - 1.0))
     return spreads
 
-def learned_weights(dataset: Dataset, feature_names: tuple[str, ...], top: int = 10) -> dict[str, list[tuple[str, float]]]:
+def learned_weights(dataset: Dataset, top: int = 10) -> dict[str, list[tuple[str, float]]]:
     """Most influential features per resource, fitted on all runs."""
     return {
-        name: LearnedWeights().fit(dataset.X, dataset.targets[:, resource]).feature_weights(feature_names)[:top]
+        name: LearnedWeights().fit(dataset.X, dataset.targets[:, resource]).feature_weights(dataset.feature_names)[:top]
         for resource, name in enumerate(RESOURCES)
     }
 
@@ -156,13 +148,13 @@ def display_evaluation(dataset: Dataset) -> None:
         for resource, scores in results[scenario].items():
             print(f"\n{resource}")
             print(f"{'METHOD':<26}{'MEDIAN |ERR|':>14}{'WITHIN 20%':>12}{'UNDER >20%':>12}{'DIST~ERR ρ':>12}"
-                        f"{'NO MATCH':>10}{'MATCHED ERR':>13}")
+                  f"{'NO MATCH':>10}{'MATCHED ERR':>13}")
             for score in sorted(scores, key=lambda score: score.median_error):
                 correlation = "" if score.distance_error_correlation is None else f"{score.distance_error_correlation:+.2f}"
                 flagged = "" if score.flagged is None else f"{score.flagged:.0%}"
                 matched = "" if score.matched_median_error is None else f"{score.matched_median_error:.1%}"
                 print(f"{score.method:<26}{score.median_error:>14.1%}{score.within_tolerance:>12.1%}"
-                            f"{score.underestimated:>12.1%}{correlation:>12}{flagged:>10}{matched:>13}")
+                      f"{score.underestimated:>12.1%}{correlation:>12}{flagged:>10}{matched:>13}")
 
     print("\n================ REPEAT RUNS (noise floor) ================")
     for name, difference in repeat_spread(dataset):
@@ -170,7 +162,7 @@ def display_evaluation(dataset: Dataset) -> None:
         print(f"{name}: {spread}")
 
     print("\n================ LEARNED FEATURE WEIGHTS (all runs) ================")
-    for resource, weights in learned_weights(dataset, dataset.feature_names).items():
+    for resource, weights in learned_weights(dataset).items():
         print(f"\n{resource}")
         for name, weight in weights:
             print(f"  {weight:10.4f}  {name}")

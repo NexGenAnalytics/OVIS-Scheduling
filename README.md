@@ -29,8 +29,7 @@ similarity build --distance forest         # save the index to outputs/similarit
 similarity nearest --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000 --k 3
 
 visualizer --hmemory                       # histogram of peak job memory (also --hcpu)
-visualizer --x nx                          # a deck variable against peak memory
-visualizer --xy nx particlecount           # one deck variable against another
+visualizer --xy nx maxmemory              # a deck variable or run measure against another
 visualizer --correlation                   # Spearman correlations between deck variables
 visualizer --file data/ldms/cpu_mpi_omp/lj_base_256k_160k/10932163/ldms_metrics.csv
 ```

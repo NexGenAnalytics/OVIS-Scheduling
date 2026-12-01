@@ -1,11 +1,13 @@
-from .Dataset import Dataset
-from .distances import DISTANCES
-from .evaluate import CUTOFF_PERCENTILE, out_of_fold_nearest
+from pathlib import Path
+
 import joblib
 import numpy as np
-from pathlib import Path
+
+from .dataset import Dataset
+from .distances import DISTANCES
+from .evaluate import CUTOFF_PERCENTILE, out_of_fold_nearest
+from .index import SimilarityIndex
 from .profile import RESOURCES
-from .SimilarityIndex import SimilarityIndex
 
 def build_index(dataset: Dataset, distance: str) -> SimilarityIndex:
     targets = dataset.targets
@@ -14,7 +16,7 @@ def build_index(dataset: Dataset, distance: str) -> SimilarityIndex:
         nearest_distances = out_of_fold_nearest(dataset, distance, resource)
         cutoffs[name] = float(np.percentile(nearest_distances, CUTOFF_PERCENTILE))
         fitted[name] = DISTANCES[distance]().fit(dataset.X, targets[:, resource])
-    return SimilarityIndex("lammps", dataset.feature_names, dataset, distance, fitted, cutoffs)
+    return SimilarityIndex("lammps", dataset, distance, fitted, cutoffs)
 
 def save_index(index: SimilarityIndex, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)

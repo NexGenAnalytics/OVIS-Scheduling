@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import math
 from pathlib import Path
 
@@ -6,12 +7,22 @@ import numpy as np
 
 from common.converters import CONVERTERS
 
-from .Match import Match
-from .SimilarityIndex import SimilarityIndex
 from .distances import nearest
+from .index import SimilarityIndex
 from .profile import RESOURCES, from_targets, resource_scales
 
 UNITS = {"memory": "kB", "cpu": "cores", "duration": "s"}
+
+@dataclass(frozen=True)
+class Match:
+    neighbors: list[str]
+    distance: float
+    cutoff: float
+    predicted: float
+
+    @property
+    def matched(self) -> bool:
+        return self.distance <= self.cutoff
 
 def load_index(path: Path) -> SimilarityIndex:
     message = "Index uses an incompatible deck feature schema. Rebuild with 'similarity build'."
@@ -22,8 +33,8 @@ def load_index(path: Path) -> SimilarityIndex:
     if (
         not isinstance(index, SimilarityIndex)
         or index.converter not in CONVERTERS
-        or index.feature_names != CONVERTERS[index.converter].feature_names()
-        or index.dataset.X.shape[1] != len(index.feature_names)
+        or index.dataset.feature_names != CONVERTERS[index.converter].feature_names()
+        or index.dataset.X.shape[1] != len(index.dataset.feature_names)
     ):
         raise ValueError(message)
     return index

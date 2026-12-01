@@ -44,7 +44,7 @@ def parse_counts(log_text):
 
 def record(manifest_path):
     manifest = yaml.safe_load(manifest_path.read_text())
-    print(f"{manifest_path}")
+    print(manifest_path)
     for job_id, job in manifest["jobs"].items():
         log = Path(job["run_dir"]) / "log.lammps" if job.get("run_dir") else None
         if log is None or not log.exists():

@@ -1,6 +1,6 @@
 metrics:
-- Active
-- CPU
+- mem_active_kb
+- cpu_cores_used
 jobs:
   10798767:
     build: cpu_mpi_omp

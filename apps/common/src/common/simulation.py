@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .Feature import Feature
+from .feature import Feature
 
 @dataclass(frozen=True)
 class Simulation:

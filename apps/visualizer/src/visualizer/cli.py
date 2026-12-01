@@ -7,7 +7,6 @@ from .correlation import display_correlation
 from .filegraph import display_graph
 from .graphXY import display_xy
 from .histogram import display_histogram
-from .variablegraph import display_vs_graph
 
 def define_args():
     parser = argparse.ArgumentParser(description="Plot CPU and memory usage.")
@@ -20,15 +19,10 @@ def define_args():
     commands.add_argument(
         "--hcpu", dest="histogram_cpu", action="store_true")
     commands.add_argument(
-        "--x",
-        metavar="VARIABLE",
-        help="Plot an input variable against max memory."
-    )
-    commands.add_argument(
         "--xy",
         nargs=2,
-        metavar=("X_VARIABLE", "Y_VARIABLE"),
-        help="Plot one feature against another."
+        metavar=("X", "Y"),
+        help="Plot one deck variable or run measure (particlecount, totaltime, maxmemory, maxcpu) against another.",
     )
     commands.add_argument(
         "--correlation", dest="correlation", action="store_true")
@@ -49,8 +43,6 @@ def main() -> None:
             display_histogram(simulations, "memory")
         case {"histogram_cpu": True}:
             display_histogram(simulations, "cpu")
-        case {"x": str(variable_name)}:
-            display_vs_graph(simulations, variable_name)
         case {"xy": [x_variable, y_variable]}:
             display_xy(simulations, x_variable, y_variable)
         case {"correlation": True}:

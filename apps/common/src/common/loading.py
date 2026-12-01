@@ -3,10 +3,12 @@ import csv
 from pathlib import Path
 
 from .converters import CONVERTERS
-from .metrics import CPU_METRIC, MEMORY_METRICS
 from .parsing import parse_baseline
-from .Simulation import Simulation
+from .simulation import Simulation
 
+CPU_METRIC = "cpu_cores_used"
+# Job memory is anonymous plus shared pages above the idle node.
+MEMORY_METRICS = ("mem_anon_kb", "mem_shmem_kb")
 # Nodes, ntasks, ntasks_per_node, omp_num_threads of the runs we compare.
 REFERENCE_CONFIGURATION = ("1", "48", "48", "1")
 # Runs ending this close to their walltime were killed, so their profile is incomplete.
@@ -67,14 +69,14 @@ def load_one_simulation(path: Path):
         [time - start for time in times],
     )
 
-def load_simulations(path: Path, debug: bool = False, converter = CONVERTERS["lammps"]) -> list[Simulation]:
+def load_simulations(path: Path, converter=CONVERTERS["lammps"]) -> list[Simulation]:
     """Finished reference-configuration runs that have a particle count and a memory baseline."""
     path_inputdecks = path / "input-decks" / converter.name
     rows = _read_rows(path / "ldms" / "summary.csv")
 
     simulations: list[Simulation] = []
     for row in rows:
-        if row["status"] != "ok" or not _is_reference(row) or not row["particle_count"]:
+        if row["status"] != "ok" or not _is_reference(row) or float(row["particle_count"] or 0) <= 0:
             continue
 
         path_run = path / "ldms" / row["build"] / row["problem"] / row["job_id"]
@@ -88,7 +90,7 @@ def load_simulations(path: Path, debug: bool = False, converter = CONVERTERS["la
             continue
         memory = _peak_memory(profile, parse_baseline(path_baseline.read_text(encoding="utf-8")))
         cpu = [float(point["value"]) for point in profile if point["metric"] == CPU_METRIC]
-        if memory is None or not cpu:
+        if memory is None or max(cpu, default=0.0) <= 0:
             continue
 
         deck = (path_inputdecks / f"in.{row['problem']}").read_text(encoding="utf-8")
@@ -102,6 +104,4 @@ def load_simulations(path: Path, debug: bool = False, converter = CONVERTERS["la
             inputdeck=converter.parse(deck),
         ))
 
-    if debug:
-        print(f"> {len(simulations)} of {len(rows)} runs loaded")
     return simulations

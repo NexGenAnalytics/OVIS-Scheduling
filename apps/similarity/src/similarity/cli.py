@@ -1,12 +1,14 @@
 import argparse
-from .buildindex import build_index_main
+from pathlib import Path
+
 from common.converters import CONVERTERS
 from common.loading import load_simulations
-from .Dataset import Dataset
+
+from .buildindex import build_index_main
+from .dataset import Dataset
 from .distances import DISTANCES
 from .evaluate import display_evaluation
 from .nearest import display_nearest
-from pathlib import Path
 from .profile import build_dataset
 
 DEFAULT_PATH_INDEX = Path("outputs/similarity/index.joblib")

@@ -8,9 +8,9 @@ model inputs. Unsupported syntax stays unknown rather than becoming a hash.
 from collections import Counter
 import re
 
-from common.Feature import Feature
+from common.feature import Feature
 from common.scalars import resolve_scalar, resolve_token, update_variable
-from common.settings import _options
+from common.settings import base_style, parse_options
 
 FIX_STYLES = (
     "nve", "nve/limit", "nve/sphere", "nvt", "npt", "nph", "nvt/sllod",
@@ -32,8 +32,8 @@ COMPUTE_STYLES = (
 # Physical coefficients only; exclude optional cutoff distances and file paths.
 PAIR_COEFFICIENT_COUNTS = {
     **dict.fromkeys(("lj/cut", "lj/cut/coul/cut", "lj/cut/coul/debye", "lj/cut/coul/dsf",
-                                    "lj/cut/coul/long", "lj/gromacs", "lj/long/coul/long",
-                                    "lj/smooth/linear", "lj96/cut", "dpd"), 2),
+                     "lj/cut/coul/long", "lj/gromacs", "lj/long/coul/long",
+                     "lj/smooth/linear", "lj96/cut", "dpd"), 2),
     "lj/expand": 3, "mie/cut": 4, "morse": 3, "soft": 1, "yukawa": 1,
     "born/coul/long": 5, "buck": 3, "buck/coul/cut": 3, "buck/coul/long": 3,
     "dpd/tstat": 1,
@@ -90,7 +90,7 @@ CATEGORY_GROUPS = {
     },
     "interaction_settings": {
         **{command: ("none", "harmonic", "fene", "fene/expand", "morse", "class2", "charmm", "opls", "cvff", "hybrid", "other", "missing")
-              for command in ("bond_style", "angle_style", "dihedral_style", "improper_style")},
+           for command in ("bond_style", "angle_style", "dihedral_style", "improper_style")},
         "pair_mix": ("geometric", "arithmetic", "sixthpower", "other", "missing"),
         "accelerator": ("gpu", "kk", "omp", "intel", "opt", "other", "missing"),
     },
@@ -107,7 +107,7 @@ CATEGORY_GROUPS = {
 }
 
 EXECUTION_FIELDS = ("run_count", "zero_run_count", "unresolved_run_count", "minimize_count",
-                                        "dynamic_control", "external_input")
+                    "dynamic_control", "external_input")
 
 
 def workload_feature_names() -> dict[str, tuple[str, ...]]:
@@ -115,18 +115,12 @@ def workload_feature_names() -> dict[str, tuple[str, ...]]:
     for group, fields in NUMERIC_GROUPS.items():
         columns = [f"{field}.{stat}" for field in fields for stat in ("min", "max", "present")]
         columns.extend(f"{field}.{category}" for field, categories in CATEGORY_GROUPS[group].items()
-                                      for category in categories)
+                       for category in categories)
         if group == "dynamics_settings":
             columns.extend(f"fix.{style}.max_count" for style in FIX_STYLES)
             columns.extend(f"compute.{style}.max_count" for style in COMPUTE_STYLES)
         names[group] = tuple(columns)
     return names
-
-
-def _base_style(value: str) -> str:
-    for suffix in ("/gpu", "/kk", "/omp", "/intel", "/opt"):
-        value = value.removesuffix(suffix)
-    return value
 
 
 def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
@@ -152,7 +146,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
         categories[field] = set(values)
 
     def options(arguments: list[str], mapping: dict[str, str]) -> None:
-        for key, values in _options(arguments, dict.fromkeys(mapping, 1)):
+        for key, values in parse_options(arguments, dict.fromkeys(mapping, 1)):
             put(mapping[key], *values)
 
     def snapshot() -> None:
@@ -169,7 +163,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
             counts: Counter[str] = Counter()
             known = FIX_STYLES if command == "fix" else COMPUTE_STYLES
             for args in definitions.values():
-                style, values = _base_style(args[1]), args[2:]
+                style, values = base_style(args[1]), args[2:]
                 if style != args[1]:
                     snapshot_categories.setdefault("accelerator", set()).add(args[1].split("/")[-1])
                 counts[style if style in known else "other"] += 1
@@ -181,8 +175,8 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
                                 add(field, [values[i + offset]])
                     if style in ("nvt", "npt", "nph", "nvt/sllod"):
                         arities = {"temp": 3, **dict.fromkeys(("iso", "aniso", "tri", "x", "y", "z", "xy", "xz", "yz"), 3),
-                                              **dict.fromkeys(("tchain", "pchain", "tloop", "ploop", "couple", "drag", "mtk", "dilate", "flip", "nreset"), 1)}
-                        for key, payload in _options(values, arities):
+                                   **dict.fromkeys(("tchain", "pchain", "tloop", "ploop", "couple", "drag", "mtk", "dilate", "flip", "nreset"), 1)}
+                        for key, payload in parse_options(values, arities):
                             if key == "temp" or arities[key] == 3:
                                 prefix = "temperature" if key == "temp" else "pressure"
                                 for name, value in zip(("start", "stop", "damping"), payload):
@@ -207,7 +201,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
                         add("evaporate_count", values[1:2])
                     elif style == "pour":
                         add("pour_count", values[:1])
-                        for key, payload in _options(values[3:], {"vol": 2, "region": 1, "diam": 3, "dens": 2, "id": 1, "rate": 1, "mol": 1, "rigid": 1, "shake": 1}):
+                        for key, payload in parse_options(values[3:], {"vol": 2, "region": 1, "diam": 3, "dens": 2, "id": 1, "rate": 1, "mol": 1, "rigid": 1, "shake": 1}):
                             if key == "diam" and payload[0] == "range":
                                 add("pour_diameter", payload[1:])
                     if style in ("addforce", "setforce", "aveforce"):
@@ -307,12 +301,12 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
                 else:
                     break
         elif command == "comm_modify":
-            for key, values in _options(args, {"mode": 1, "cutoff": 1, "vel": 1, "group": 1, "cutoff/multi": 2, "reduce/multi": 0}):
+            for key, values in parse_options(args, {"mode": 1, "cutoff": 1, "vel": 1, "group": 1, "cutoff/multi": 2, "reduce/multi": 0}):
                 if key == "mode": category("comm_mode", *values)
                 elif key == "cutoff": put("comm_cutoff", *values)
                 elif key == "vel": put("comm_vel", {"yes": "1", "no": "0"}.get(values[0], values[0]))
         elif command == "atom_modify":
-            for key, values in _options(args, {"map": 1, "id": 1, "first": 1, "sort": 2}):
+            for key, values in parse_options(args, {"map": 1, "id": 1, "first": 1, "sort": 2}):
                 if key == "sort":
                     put("sort_interval", values[0])
                     put("sort_binsize", values[1])
@@ -349,8 +343,8 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
         elif command == "mass" and len(args) >= 2:
             coefficients["mass"][(args[0],)] = frozen[1:2]
         elif command == "pair_style":
-            pair_style = _base_style(args[0])
-            pair_instances = Counter(_base_style(value) for value in args[1:])
+            pair_style = base_style(args[0])
+            pair_instances = Counter(base_style(value) for value in args[1:])
             coefficients["pair_coeff"].clear()
             if args[0] != pair_style: category("accelerator", args[0].split("/")[-1])
         elif command == "pair_coeff" and len(args) >= 3:
@@ -358,7 +352,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
             style = pair_style
             instance = ""
             if pair_style.startswith("hybrid"):
-                style, values = _base_style(values[0]), values[1:]
+                style, values = base_style(values[0]), values[1:]
                 if pair_instances[style] > 1 and values:
                     instance, values = values[0], values[1:]
             count = PAIR_COEFFICIENT_COUNTS.get(style, 0)
@@ -366,7 +360,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
         elif command == "bond_coeff" and len(args) >= 2:
             coefficients["bond_coeff"][(args[0],)] = frozen[1:]
         elif command == "set" and len(args) >= 4:
-            for key, values in _options(frozen[2:], {"charge": 1, "diameter": 1, "density": 1, "type": 1, "mol": 1, "type/fraction": 3}):
+            for key, values in parse_options(frozen[2:], {"charge": 1, "diameter": 1, "density": 1, "type": 1, "mol": 1, "type/fraction": 3}):
                 if key in ("charge", "diameter", "density"):
                     coefficients["set"][tuple(args[:2]) + (key,)] = values
                 elif key == "type/fraction":
@@ -380,7 +374,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
                 if value is not None:
                     numbers.setdefault("topology_spacing", []).append(value)
         elif command == "pair_modify":
-            for key, values in _options(args, dict.fromkeys(("shift", "tail", "mix", "table", "compute", "table/disp", "tabinner", "tabinner/disp", "compute/tally", "neigh/trim"), 1)):
+            for key, values in parse_options(args, dict.fromkeys(("shift", "tail", "mix", "table", "compute", "table/disp", "tabinner", "tabinner/disp", "compute/tally", "neigh/trim"), 1)):
                 if key == "mix": category("pair_mix", *values)
                 elif key in ("shift", "tail", "table"):
                     put(f"pair_{key}", {"yes": "1", "no": "0"}.get(values[0], values[0]))
@@ -388,30 +382,30 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
             # Each special_bonds command resets prior weights, unlike neigh_modify.
             for kind in ("lj", "coul"):
                 for index in (1, 2, 3): numbers.pop(f"special_{kind}_{index}", None)
-            for key, values in _options(args, {"lj": 3, "coul": 3, "lj/coul": 3, "fene": 0, "amber": 0, "charmm": 0, "dreiding": 0, "angle": 1, "dihedral": 1, "one/five": 1}):
+            for key, values in parse_options(args, {"lj": 3, "coul": 3, "lj/coul": 3, "fene": 0, "amber": 0, "charmm": 0, "dreiding": 0, "angle": 1, "dihedral": 1, "one/five": 1}):
                 presets = {"fene": ([0, 1, 1], [0, 1, 1]), "amber": ([0, 0, 0.5], [0, 0, 5/6]), "charmm": ([0, 0, 0], [0, 0, 0]), "dreiding": ([0, 0, 1], [0, 0, 1])}
                 for kind in ("lj", "coul"):
                     weights = presets[key][kind == "coul"] if key in presets else values if key in (kind, "lj/coul") else []
                     for i, weight in enumerate(weights): put(f"special_{kind}_{i + 1}", str(weight))
         elif command == "velocity" and len(args) >= 3 and args[1] == "create":
             put("velocity_temperature", args[2])
-            for key, values in _options(args[4:], dict.fromkeys(("dist", "loop", "mom", "rot", "temp", "bias", "sum", "units"), 1)):
+            for key, values in parse_options(args[4:], dict.fromkeys(("dist", "loop", "mom", "rot", "temp", "bias", "sum", "units"), 1)):
                 if key in ("dist", "loop"): category("velocity_distribution" if key == "dist" else "velocity_loop", *values)
         elif command == "thermo": put("thermo_interval", args[0])
         elif command == "thermo_style":
             category("thermo_style", args[0])
             put("thermo_columns", str(len(args) - 1) if args[0] == "custom" else "unknown")
         elif command == "thermo_modify":
-            for key, values in _options(args, dict.fromkeys(("flush", "lost", "lost/bond", "norm", "temp", "press", "line"), 1)):
+            for key, values in parse_options(args, dict.fromkeys(("flush", "lost", "lost/bond", "norm", "temp", "press", "line"), 1)):
                 if key == "flush": put("thermo_flush", {"yes": "1", "no": "0"}.get(values[0], values[0]))
         elif command == "dump_modify" and len(args) >= 3:
-            for key, values in _options(args[1:], dict.fromkeys(("every", "buffer", "sort", "append", "flush", "first", "pad"), 1)):
+            for key, values in parse_options(args[1:], dict.fromkeys(("every", "buffer", "sort", "append", "flush", "first", "pad"), 1)):
                 if key == "every" and args[0] in active["dump"]:
                     active["dump"][args[0]][2] = values[0]
                 elif key == "buffer": put("dump_buffer", {"yes": "1", "no": "0"}.get(values[0], values[0]))
         elif command == "restart": put("restart_interval", args[0])
         elif command in ("bond_style", "angle_style", "dihedral_style", "improper_style", "run_style", "min_style", "comm_style"):
-            category(command, *(_base_style(v) for v in args))
+            category(command, *(base_style(v) for v in args))
         elif command == "suffix": category("accelerator", args[0])
 
     if not sampled:

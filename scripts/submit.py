@@ -3,10 +3,11 @@
 """Submit one Slurm job per entry in the LAMMPS run plan and record them in a manifest."""
 
 import argparse
-import os
 import datetime as dt
 import fnmatch
+import getpass
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
@@ -27,14 +28,16 @@ PLAN = REPO / "scripts" / "plan.yaml"
 MANIFESTS_DIR = REPO / "data" / "manifests"
 RUNNER = REPO / "scripts" / "run.sh"
 RECORDER = REPO / "scripts" / "record_particles.py"
-ROOT = Path(os.environ.get("SCHEDULING_ROOT", "/gpfs/cwschil/Scheduling"))
+ROOT = Path(os.environ.get("SCHEDULING_ROOT", f"/gpfs/{getpass.getuser()}/Scheduling"))
 
 PLAN_KEYS = {"build", "nodes", "ntasks_per_node", "omp_num_threads", "time", "repeats"}
 
 
 def hours(walltime):
-    h, m, s = (int(part) for part in walltime.split(":"))
-    return h + m / 60 + s / 3600
+    """Slurm [D-]HH:MM:SS as hours."""
+    days, _, clock = walltime.rpartition("-")
+    h, m, s = (int(part) for part in clock.split(":"))
+    return int(days or 0) * 24 + h + m / 60 + s / 3600
 
 
 def load_plan(path):
@@ -126,7 +129,7 @@ def collector_cmd(manifest, job_ids, root):
     ]
 
 
-def write_manifest(path, jobs, metrics=METRICS):
+def write_manifest(path, jobs, metrics):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump({"metrics": metrics, "jobs": jobs}, sort_keys=False))
 
@@ -155,7 +158,7 @@ def main():
 
     node_hours = sum(job["nodes"] * hours(job["time"]) for job in jobs)
     prompt = f"You're about to submit {len(jobs)} jobs ({node_hours:.1f} node-hours requested). Continue? [y/N]: "
-    if not args.yes and input(prompt).strip().lower() not in ("y", "yes"):
+    if not (args.yes or args.dry_run) and input(prompt).strip().lower() not in ("y", "yes"):
         sys.exit("Exiting.")
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -177,7 +180,7 @@ def main():
         submitted[job_id] = {**job, "deck_sha256": hashlib.sha256(deck.read_bytes()).hexdigest(),
                              "run_dir": str(rundir), "submitted": dt.datetime.now().isoformat(timespec="seconds")}
         # Rewrite after every job so a failure part-way through keeps the IDs already submitted.
-        write_manifest(manifest, submitted)
+        write_manifest(manifest, submitted, METRICS)
         print(f"Submitted {job['problem']} ({job['nodes']}x{job['ntasks_per_node']}x{job['omp_num_threads']}): {job_id}")
 
     if not submitted:

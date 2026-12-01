@@ -6,7 +6,7 @@ set -euo pipefail
 # -----------------------------
 BUILD_NAME="cpu_mpi_omp"
 
-LAMMPS_BASE="${SCHEDULING_ROOT:-/gpfs/cwschil/Scheduling}"
+LAMMPS_BASE="${SCHEDULING_ROOT:-/gpfs/${USER}/Scheduling}"
 LAMMPS_SRC="${LAMMPS_BASE}/lammps"
 
 BUILD_BASE="${LAMMPS_BASE}/${BUILD_NAME}"
