@@ -1,20 +1,15 @@
 from collections import Counter
-from common.loading import load_simulations
+from common.parsing import deck_variables
+from common.Simulation import Simulation
 import matplotlib.pyplot as plt
-from pathlib import Path
 
-def display_xy(x: str, y: str) -> None:
-    path: Path = Path("data")
-    simulations: list[Simulation] = load_simulations(path)
+def display_xy(simulations: list[Simulation], x: str, y: str) -> None:
 
     x_values = []
     y_values = []
 
     for s in simulations:
-        variables = {
-            feature.command: feature.arguments
-            for feature in s.inputdeck
-        }
+        variables = deck_variables(s.inputdeck)
         variables["particlecount"] = s.particlecount
         variables["totaltime"] = s.totaltime
 

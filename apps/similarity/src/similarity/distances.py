@@ -5,7 +5,7 @@ from sklearn.metrics import pairwise_distances
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from predicter.models import create_extra_trees
+from .regressors import create_extra_trees
 
 def _standardizer(X: np.ndarray):
     if np.any(np.ptp(X, axis=0) > 0):

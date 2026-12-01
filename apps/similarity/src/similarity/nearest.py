@@ -10,7 +10,6 @@ from .Match import Match
 from .SimilarityIndex import SimilarityIndex
 from .distances import nearest
 from .profile import RESOURCES, from_targets, resource_scales
-from .work import find_total_steps
 
 UNITS = {"memory": "kB", "cpu": "cores", "duration": "s"}
 
@@ -23,8 +22,7 @@ def load_index(path: Path) -> SimilarityIndex:
     if (
         not isinstance(index, SimilarityIndex)
         or index.converter not in CONVERTERS
-        or not hasattr(index.dataset, "columns")
-        or index.feature_names != index.dataset.feature_names
+        or index.feature_names != CONVERTERS[index.converter].feature_names()
         or index.dataset.X.shape[1] != len(index.feature_names)
     ):
         raise ValueError(message)
@@ -40,9 +38,8 @@ def query(
 
     converter = CONVERTERS[index.converter]
     deck = converter.parse(content)
-    x = np.asarray([converter.featurize(deck, index.dataset.columns, particle_count)], dtype=float)
-    steps, _ = find_total_steps(content)
-    scales = resource_scales(particle_count, steps)
+    x = np.asarray([converter.featurize(deck, particle_count)], dtype=float)
+    scales = resource_scales(converter, deck, particle_count)
 
     targets = index.dataset.targets
     matches = {}

@@ -1,7 +1,2 @@
-
 def main() -> None:
-    print("S, start")
-
-    print("List some code to update: starting with '_'")
-
-    print("S, end")
+    print("Placement drafts live in the '_'-prefixed modules; see issue #63.")

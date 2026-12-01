@@ -43,7 +43,7 @@ def plotShift(timesteps, data, ceiling, iteration: int = 0):
     summed_curve = sumAllCurves(data)
     plt.plot(timesteps, summed_curve, color='k', linestyle=':', label='Summed Curve')
 
-    plt.title(f'Scheduled Active Memory Across Job')
+    plt.title('Scheduled Active Memory Across Job')
     plt.xlabel('Time (min)')
     plt.ylabel('Memory (GB)')
     plt.legend()

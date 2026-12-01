@@ -38,29 +38,12 @@ def parse_inputdeck_commands(content: str) -> Iterator[tuple[str, list[str]]]:
         raise ValueError("Unterminated input-deck continuation")
 
 def parse_inputdeck(content: str) -> list[Feature]:
-    features: list[Feature] = []
+    return [Feature(command, arguments) for command, arguments in parse_inputdeck_commands(content)]
 
-    for command, arguments in parse_inputdeck_commands(content):
-        feature = None
-        match command:
-            case "units" | "atom_style" | "thermo" | "timestep":
-                continue # Separately later.
-            #  feature = Feature(command = command, arguments = arguments[0])
-            case "variable":
-                # special case (see below) to pass
-                if (arguments[0] == 'ix' or arguments[0] == 'cut'
-                        or arguments[0] == 'qa' or arguments[0] == 'odd'
-                        or arguments[0] == 'bid' or arguments[0] == 'nseg'
-                        or arguments[0] == 'nseg' or arguments[0] == 'tatom'
-                        or arguments[0] == 'prefactor'
-                    ):
-                    pass
-                else:
-                    feature = Feature(command = arguments[0], arguments = arguments[2])
-            case _:
-                pass
-
-        if feature is not None:
-            features.append(feature)
-
-    return features
+def deck_variables(inputdeck: list[Feature]) -> dict[str, str]:
+    """First value of each `variable` command, by variable name."""
+    return {
+        feature.arguments[0]: feature.arguments[2]
+        for feature in inputdeck
+        if feature.command == "variable" and len(feature.arguments) >= 3
+    }

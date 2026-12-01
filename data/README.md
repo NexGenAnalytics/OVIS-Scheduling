@@ -1,35 +1,17 @@
-# Datas
+# Data
 
-- Create `/data/lammps_input_decks/`
-- Create `/data/lammps_results/`
-- Unzip `ldms_data.zip`
-- In *input_decks* folder:
-  - Put the `in.[problem]` files
-- In *results* folder:
-  - Put the `summary.csv` file and
-  - Put the folders `[problem]/[job_id]/ldms_metrics.csv`
-
-Example:
+Measured LAMMPS runs, committed as plain files. `scripts/` writes this layout and `common.loading` reads it directly.
 
 ```
-data/
--| lammps_input_decks/
-----| in.A
-----| in.B
--| lammps_results/
-----| summary.csv
-# job_id, build, problem
-# 101, cpu_mpi_omp, A
-# 102, cpu_mpi_omp, B
-----| A/101/ldms_metrics.csv
-----| B/102/ldms_metrics.csv
+input-decks/lammps/in.<problem>                     # decks
+manifests/manifest_<stamp>.yaml                     # what each campaign submitted
+ldms/summary.csv                                    # one row per job
+ldms/<build>/<problem>/<job_id>/ldms_metrics.csv    # LDMS samples, long format
+ldms/<build>/<problem>/<job_id>/ldms_baseline.csv   # idle node memory before or after the job
 ```
 
-## Zip
+`summary.csv` columns: job and resource config from the manifest (`build`, `problem`, `nodes`, `ntasks`, `ntasks_per_node`, `omp_num_threads`, `time`, `deck_sha256`, `particle_count`, `particle_count_final`), then what the query found (`components`, `rows`, `out_csv`, `status`).
 
-| Archive            | Input deck files | Jobs with `ldms_metrics.csv` | with `ldms_baseline.csv` |
-| ------------------ | ---------------- | ---------------------------- | ------------------------ |
-| `ldms_data_v1.zip` | 262              | 238                          | 0                        |
-| `ldms_data_v2.zip` | 266              | 540                          | 291                      |
+The loader keeps only runs with status `ok`, the reference config (1 node, 48 tasks, 1 thread), a particle count and a baseline, that were not killed at their walltime.
 
-To collect new data on the cluster and package a new archive, see [scripts/README.md](../scripts/README.md).
+To add runs, see [scripts/README.md](../scripts/README.md).

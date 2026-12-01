@@ -1,14 +1,6 @@
 # Data collection
 
-Scripts that run LAMMPS decks on Manzano and pull their LDMS metrics from DSOS. They read and write the layout used inside `data/ldms_data_vN.zip`:
-
-```
-data/input-decks/lammps/in.<problem>                 # decks
-data/manifests/manifest_<stamp>.yaml                 # what was submitted
-data/ldms/summary.csv                                # one row per job
-data/ldms/<build>/<problem>/<job_id>/ldms_metrics.csv
-data/ldms/<build>/<problem>/<job_id>/ldms_baseline.csv
-```
+Scripts that run LAMMPS decks on Manzano and pull their LDMS metrics from DSOS into the committed [`data/`](../data/README.md) layout.
 
 ## 0. Setup (once)
 
@@ -18,7 +10,6 @@ On the cluster, from the repo root:
 export SCHEDULING_ROOT=/gpfs/$USER/Scheduling   # LAMMPS builds and run dirs live here
 git clone https://github.com/lammps/lammps.git $SCHEDULING_ROOT/lammps
 scripts/build_lammps.sh                         # builds $SCHEDULING_ROOT/cpu_mpi_omp/install/bin/lmp
-unzip -n data/ldms_data_vN.zip                  # latest drop; populates data/
 ```
 
 ## 1. Plan
@@ -42,14 +33,8 @@ After the recorder job finishes, on a node with `sosdb`:
 python3 scripts/query.py data/manifests/manifest_<stamp>.yaml
 ```
 
-This writes per-job `ldms_metrics.csv` and `ldms_baseline.csv` (idle node memory within 600 s of the job) plus `data/ldms/summary_<stamp>.csv`. If particle counts were recorded later, run again with `--refresh-summary` to update only the summary.
+This writes per-job `ldms_metrics.csv` and `ldms_baseline.csv` (idle node memory within 600 s of the job) and merges the jobs' rows into `data/ldms/summary.csv`, replacing earlier rows for the same jobs. If particle counts were recorded later, run again with `--refresh-summary` to update only those summary rows.
 
-## 4. Package a drop
+## 4. Commit
 
-```bash
-{ cat data/ldms/summary.csv; tail -n +2 data/ldms/summary_<stamp>.csv; } > summary.tmp && mv summary.tmp data/ldms/summary.csv
-rm data/ldms/summary_<stamp>.csv
-zip -qr data/ldms_data_vN+1.zip data/input-decks data/manifests data/ldms
-```
-
-Add a row for the new archive to the table in [`data/README.md`](../data/README.md), and commit the zip and `scripts/plan.yaml`.
+Commit the new files under `data/` together with `scripts/plan.yaml`, then run `similarity evaluate` to see whether the new runs changed the results.

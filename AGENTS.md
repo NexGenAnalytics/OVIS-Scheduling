@@ -19,13 +19,13 @@ The roadmap, who owns what, and the order of work are in the pinned issue #68.
 
 - **Prediction:** a similarity index (`apps/similarity`, `forest k=3`) predicts from the most similar measured runs and beats the MLP regressor. Memory is accurate. Duration is not, because repeat runs of one deck differ by up to 100%.
 - **The costly error is underestimating memory**, because that causes an OOM kill. Report the share of runs underestimated by more than 20% alongside median error.
-- **Memory target:** per-node peak of `mem_anon_kb + mem_shmem_kb` minus that node's idle baseline (`ldms_baseline.csv`). Raw `mem_active_kb` is a different measure; don't compare results across the two.
-- **Data covers one configuration:** LAMMPS only, 1 node, 48 tasks, 1 thread, run on exclusive nodes. LDMS memory is node-level, so it can't be split between co-located jobs.
-- **Features** are parsed statically from the input deck (`DeckConcepts` in `common`). The parser does not interpret `include`, loops or `if`/`jump`.
+- **Memory target:** the per-node peak of `mem_anon_kb + mem_shmem_kb` minus that node's idle baseline (`ldms_baseline.csv`), computed in `common/loading.py`. Runs without a baseline are skipped. Raw `mem_active_kb` is a different measure; don't compare results across the two.
+- **Data covers one configuration:** LAMMPS only, 1 node, 48 tasks, 1 thread, run on exclusive nodes; the loader keeps only those runs. LDMS memory is node-level, so it can't be split between co-located jobs.
+- **Features** are a fixed, named vector parsed statically from the input deck (`DECK_FEATURE_NAMES` in `common/decker.py`) plus particle count. Never derive columns from a dataset: saved indexes and models depend on this schema. The parser does not interpret `include`, loops or `if`/`jump`.
 
 Contracts between workstreams. Change them only with the issue that owns them:
 
-- **Dataset drops** (#48): versioned `data/ldms_data_vN.zip` files that load with no code changes.
+- **Dataset** (#48): the `data/` layout and `summary.csv` columns. New runs must load with no code changes.
 - **Prediction** (#49): `predict(job) -> Prediction`. The scheduler packs on `mem_upper`.
 - **Simulator** (#63): job stream, node inventory and co-location model in; JSON timeline out.
 
@@ -34,23 +34,21 @@ Outputs must be JSON-serializable, because Overseer (a visualization tool in a s
 ## Layout
 
 - `apps/<name>/src/<name>/cli.py`: entry point of each app, installed in editable mode by `requirements.txt`.
-  - `common`: deck parsing, converters, run loading.
-  - `similarity`: the nearest-run index and its evaluation.
-  - `predicter`: regressors (MLP and others).
+  - `common`: deck parsing, the fixed deck feature vector, run loading.
+  - `similarity`: the nearest-run index, the regressor baselines (`regressors.py`) and their cross-validation.
   - `scheduler`: placement prototypes. Files prefixed `_` are drafts.
-  - `database`, `hasher`, `visualizer`: storage, deck hashing, plots.
-- `scripts/`: cluster data collection. See `scripts/README.md`.
-- `data/`: dataset zips and `data/README.md`. Unzipped folders under `data/` are gitignored.
-
-**Layout gotcha:** the zips and `scripts/` use `data/input-decks/lammps` and `data/ldms/<build>/...`, but the apps read `lammps_input_decks/` and `lammps_results/`. See `data/README.md` until #48 unifies them.
+  - `visualizer`: plots of runs and deck variables.
+- `scripts/`: cluster data collection. See `scripts/README.md`. Its tests are in `scripts/tests/`.
+- `data/`: every measured run as plain files, in the layout `scripts/` writes and `common.loading` reads. See `data/README.md`.
 
 ## Commands
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-python -m unittest discover apps/<app>/tests   # what CI runs, per app, on Python 3.13
-similarity evaluate --simu data/                # cross-validated accuracy of every method
-python3 scripts/submit.py --dry-run             # print sbatch commands without submitting
+python -m unittest discover -s apps/<app>/tests   # CI runs each tests folder, plus scripts/tests
+ruff check --select F apps scripts                 # CI lint: undefined names, unused imports
+similarity evaluate                                # cross-validated accuracy of every method
+python3 scripts/submit.py --dry-run                # print sbatch commands without submitting
 ```
 
 ## Cluster
@@ -59,7 +57,7 @@ Never run anything that acts on the Sandia cluster: `sbatch`, `scripts/submit.py
 
 ## Style, git and PRs
 
-- New Python uses 4-space indentation. Don't reformat existing 2-space files outside a dedicated cleanup issue.
+- Python uses 4-space indentation.
 - Branch `<issue>-<slug>` off `main`. PRs target `main`.
 - Commit messages and PR titles start with the issue: `#47: Merge data-collection scripts`. Commits are signed.
 - Every file ends with a newline.

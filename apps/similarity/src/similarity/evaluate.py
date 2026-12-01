@@ -7,7 +7,7 @@ from sklearn.dummy import DummyRegressor
 from sklearn.model_selection import GroupKFold
 from sklearn.multioutput import MultiOutputRegressor
 
-from predicter.models import MODEL_FACTORIES, RANDOM_SEED
+from .regressors import MODEL_FACTORIES, RANDOM_SEED
 from .Dataset import Dataset
 from .distances import DISTANCES, LearnedWeights, nearest
 from .family import fit_families
@@ -44,21 +44,12 @@ def _folds(dataset: Dataset, scenario: str) -> list[tuple[np.ndarray, np.ndarray
     folds = GroupKFold(min(N_FOLDS, count), shuffle=True, random_state=RANDOM_SEED)
     return list(folds.split(dataset.X, groups=groups))
 
-def _fold_features(
-    dataset: Dataset, train: np.ndarray, test: np.ndarray
-) -> tuple[np.ndarray, np.ndarray]:
-    # Keep only numeric columns that would be known when fitting on this fold.
-    size = len(dataset.columns)
-    present = dataset.X[train, size:2 * size].any(axis=0)
-    keep = np.concatenate((present, present, [True]))
-    return dataset.X[train][:, keep], dataset.X[test][:, keep]
-
 def out_of_fold_nearest(dataset: Dataset, distance: str, resource: int) -> np.ndarray:
     """Distance from each run to its nearest run in other folds, holding out decks."""
     y = dataset.targets[:, resource]
     nearest_distances = np.zeros(len(y))
     for train, test in _folds(dataset, "deck"):
-        X_train, X_test = _fold_features(dataset, train, test)
+        X_train, X_test = dataset.X[train], dataset.X[test]
         matrix = DISTANCES[distance]().fit(X_train, y[train]).pairwise(X_test, X_train)
         nearest_distances[test] = matrix.min(axis=1)
     return nearest_distances
@@ -73,7 +64,7 @@ def _cross_validate(dataset: Dataset, scenario: str, resource: int):
     nearest_distances: dict[str, np.ndarray] = defaultdict(lambda: np.zeros(len(y)))
 
     for train, test in _folds(dataset, scenario):
-        X_train, X_test = _fold_features(dataset, train, test)
+        X_train, X_test = dataset.X[train], dataset.X[test]
         families = fit_families([dataset.families[i] for i in train], dataset.log_atoms[train], y[train])
         for name, distance_class in DISTANCES.items():
             matrix = distance_class().fit(X_train, y[train]).pairwise(X_test, X_train)

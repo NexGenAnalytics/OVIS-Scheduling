@@ -1,13 +1,8 @@
 from common.loading import load_one_simulation
-from common.metrics import filter_metric, max_value
-import csv
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-def display_graph(path_file: str):
-
-    path: Path = Path("data")
-    path_file = path / "lammps_results" / path_file
+def display_graph(path_file: Path):
 
     # Loading
     cpu_values, memory_values, cpu_times, memory_times = (
@@ -15,8 +10,8 @@ def display_graph(path_file: str):
     )
 
     # Computation
-    max_cpu = max_value(cpu_values)
-    max_memory = max_value(memory_values) # kB
+    max_cpu = max(cpu_values)
+    max_memory = max(memory_values) # kB
 
     # Figure and plot
     fig, axes = plt.subplots(2, 1, sharex=True)

@@ -9,21 +9,8 @@ on:
       - main
 
 jobs:
-  unit-tests:
-    name: ${{ matrix.app }} tests
+  checks:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        app:
-          - common
-          - database
-          - hasher
-          - predicter
-          - scheduler
-          - similarity
-          - visualizer
-
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +18,23 @@ jobs:
         with:
           python-version: "3.13"
 
-      - run: python -m pip install -r requirements.txt
+      # pyyaml is only needed by scripts/, which is not an installed app.
+      - run: python -m pip install -r requirements.txt ruff pyyaml
 
-      - name: Run ${{ matrix.app }} tests
-        run: python -m unittest discover apps/${{ matrix.app }}/tests
+      - name: Lint (undefined names, unused imports)
+        run: ruff check --select F apps scripts
+
+      - name: Unit tests
+        run: |
+          for dir in apps/*/tests scripts/tests; do
+            ls "$dir"/test_*.py >/dev/null 2>&1 || continue
+            echo "::group::$dir"
+            python -m unittest discover -s "$dir" -t "$dir"
+            echo "::endgroup::"
+          done
+
+      - name: Every app CLI starts
+        run: |
+          for app in scheduler similarity visualizer; do
+            "$app" --help > /dev/null
+          done

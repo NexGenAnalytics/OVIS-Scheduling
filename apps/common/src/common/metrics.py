@@ -1,10 +1,3 @@
-RESOURCE_METRICS = {
-    "cpu": "cpu_cores_used",
-    "memory": "mem_active_kb",
-}
-
-def max_value(rows):
-    return max(rows)
-
-def filter_metric(rows, metric):
-    return [row for row in rows if row["metric"] == metric]
+CPU_METRIC = "cpu_cores_used"
+# Job memory is anonymous plus shared pages above the idle node.
+MEMORY_METRICS = ("mem_anon_kb", "mem_shmem_kb")

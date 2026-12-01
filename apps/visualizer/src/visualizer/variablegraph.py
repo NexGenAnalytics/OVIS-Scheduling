@@ -1,33 +1,15 @@
-from common.loading import load_simulations
+from common.parsing import deck_variables
 from common.Simulation import Simulation
 import matplotlib.pyplot as plt
-from pathlib import Path
 
-def display_vs_graph(variable_name: str):
-    path: Path = Path("data")
-    simulations: list[Simulation] = load_simulations(path)
+def display_vs_graph(simulations: list[Simulation], variable_name: str):
 
     x_values = []
     memory_values = []
 
     for simulation in simulations:
-        """
-        inputdeck example => [
-          Feature(command='nx', arguments='24'),
-          Feature(command='temp', arguments='1000.0'),
-          Feature(command='nsteps', arguments='300000')
-        ]
-        """
-        variables = {
-            feature.command: feature.arguments
-            for feature in simulation.inputdeck
-        }
-        # variable example => {'nx': '24', 'temp': '1000.0', 'nsteps': '300000'}
-
-        value = variables.get(variable_name)
-
-        if isinstance(value, list):
-            value = value[0]
+        # e.g. {'nx': '24', 'temp': '1000.0', 'nsteps': '300000'}
+        value = deck_variables(simulation.inputdeck).get(variable_name)
 
         try:
             value = float(value)

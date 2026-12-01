@@ -1,34 +1,21 @@
-from common.loading import load_simulations
+from common.parsing import deck_variables
 from common.Simulation import Simulation
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
-from pathlib import Path
 import seaborn as sns
 
 MIN_PAIRED_RUNS = 10
 
-def display_correlation() -> None:
-    path: Path = Path("data")
-    simulations: list[Simulation] = load_simulations(path)
+def display_correlation(simulations: list[Simulation]) -> None:
 
     features = ["nx", "ny", "L", "nsteps", "temp", "rho", "rc"]
     columns = ["particle count", *features]
 
     rows = [] # Collect one dictionary per simulation
     for s in simulations:
-        row = {}
+        variables = deck_variables(s.inputdeck)
+        row = {name: variables[name] for name in features if name in variables}
         row["particle count"] = s.particlecount
-
-        # Go through the parsed entries in its input deck
-        for f in s.inputdeck:
-            command = f.command
-
-            # Keep only the variables selected above
-            if command in features:
-                row[command] = f.arguments
-
-        # Add the completed row after processing the input deck
         rows.append(row)
 
     # Build the table in the order given by columns

@@ -1,15 +1,9 @@
-from common.loading import load_simulations
-from common.metrics import filter_metric, max_value, RESOURCE_METRICS
 from common.Simulation import Simulation
-import csv
 import math
 import matplotlib.pyplot as plt
 import numpy as np
-from pathlib import Path
 
-def display_histogram(metric: str):
-    path: Path = Path("data")
-    simulations: list[Simulation] = load_simulations(path)
+def display_histogram(simulations: list[Simulation], metric: str):
 
     # Compute data
     if metric == "memory":
@@ -60,7 +54,7 @@ def display_histogram(metric: str):
     axes.set_ylim(0, max(counts.max() * 1.12, 1))
 
     axes.set_ylabel("Number of simulation runs", labelpad=10)
-    axes.set_xlabel(f"Maximum recorded active {metric} ({units})", labelpad=10)
+    axes.set_xlabel(f"Peak job {metric} ({units})", labelpad=10)
 
     axes.legend()
     axes.grid(axis="y", alpha=0.3)

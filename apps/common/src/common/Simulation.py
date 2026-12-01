@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .Feature import Feature
 
@@ -6,10 +6,9 @@ from .Feature import Feature
 class Simulation:
     id: int
     name: str
-    maxcpu: int # cores
-    maxmemory: int # kB
+    maxcpu: float # cores
+    # Peak memory of any one node above its idle baseline.
+    maxmemory: float # kB
     totaltime: int # seconds
-    particlecount: int # particles
+    particlecount: float # particles
     inputdeck: list[Feature]
-    # Idle value per node, then per metric, from ldms_baseline.csv; empty when the run has none.
-    baseline: dict[int, dict[str, float]] = field(default_factory=dict)

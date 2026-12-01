@@ -229,15 +229,18 @@ def manifest_fields(job_cfg: dict) -> dict:
 
 
 def refresh_summary(summary: pd.DataFrame, jobs: Dict[int, dict]) -> pd.DataFrame:
-    """Re-copy manifest fields (such as newly recorded particle counts) into an existing summary."""
-    fields = pd.DataFrame([{"job_id": job_id, **manifest_fields(cfg)} for job_id, cfg in jobs.items()])
-    kept = summary.drop(columns=[column for column in MANIFEST_COLUMNS if column in summary])
-    return kept.merge(fields, on="job_id", how="left")[SUMMARY_COLUMNS]
+    """Re-copy manifest fields (such as newly recorded particle counts) into the summary rows of these jobs."""
+    fields = pd.DataFrame([{"job_id": job_id, **manifest_fields(cfg)} for job_id, cfg in jobs.items()]).set_index("job_id")
+    summary = summary.set_index("job_id").astype(object)
+    jobs_present = fields.index.intersection(summary.index)
+    summary.loc[jobs_present, MANIFEST_COLUMNS] = fields.loc[jobs_present, MANIFEST_COLUMNS]
+    return summary.reset_index()[SUMMARY_COLUMNS]
 
 
-def summary_path(data_dir: Path, manifest: Path) -> Path:
-    stamp = manifest.stem[len("manifest_"):] if manifest.stem.startswith("manifest_") else manifest.stem
-    return data_dir / f"summary_{stamp}.csv"
+def merge_summary(summary: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
+    """Replace any earlier rows for these jobs, so re-querying a manifest is safe."""
+    kept = summary[~summary["job_id"].isin(new["job_id"])]
+    return pd.concat([kept, new], ignore_index=True).sort_values("job_id")[SUMMARY_COLUMNS]
 
 
 def summarize(job_id: int, job_cfg: dict, tidy: pd.DataFrame, out_csv, status: str) -> dict:
@@ -289,7 +292,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[List[str]] = None) -> None:
     args = parse_args(argv)
     metrics, jobs = load_manifest(args.manifest)
-    summary_csv = summary_path(args.data_dir, args.manifest)
+    summary_csv = args.data_dir / "summary.csv"
 
     if args.refresh_summary:
         refresh_summary(pd.read_csv(summary_csv), jobs).to_csv(summary_csv, index=False)
@@ -312,11 +315,12 @@ def main(argv: Optional[List[str]] = None) -> None:
             summaries.append(summarize(job_id, job_cfg, pd.DataFrame(), "", "failed"))
 
     args.data_dir.mkdir(parents=True, exist_ok=True)
-    summary_df = pd.DataFrame(summaries, columns=SUMMARY_COLUMNS)
-    summary_df.to_csv(summary_csv, index=False)
+    new = pd.DataFrame(summaries, columns=SUMMARY_COLUMNS)
+    existing = pd.read_csv(summary_csv) if summary_csv.exists() else pd.DataFrame(columns=SUMMARY_COLUMNS)
+    merge_summary(existing, new).to_csv(summary_csv, index=False)
 
-    print(f"\nWrote summary: {summary_csv}")
-    print(summary_df.to_string(index=False))
+    print(f"\nUpdated summary: {summary_csv}")
+    print(new.to_string(index=False))
 
 
 if __name__ == "__main__":

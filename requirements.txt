@@ -1,7 +1,4 @@
 -e apps/common
--e apps/database
--e apps/hasher
--e apps/predicter
 -e apps/scheduler
 -e apps/similarity
 -e apps/visualizer
