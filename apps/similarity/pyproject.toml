@@ -1,0 +1,14 @@
+[project]
+name = "similarity"
+version = "0.1.0"
+dependencies = [
+  "common==0.1.0",
+  "predicter==0.1.0",
+  "joblib",
+  "numpy",
+  "scikit-learn==1.9.0",
+  "scipy",
+]
+
+[project.scripts]
+similarity = "similarity.cli:main"
