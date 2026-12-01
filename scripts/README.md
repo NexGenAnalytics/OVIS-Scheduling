@@ -37,4 +37,8 @@ This writes per-job `ldms_metrics.csv` and `ldms_baseline.csv` (idle node memory
 
 ## 4. Commit
 
-Commit the new files under `data/` together with `scripts/plan.yaml`, then run `similarity evaluate` to see whether the new runs changed the results.
+Commit the new files under `data/` together with `scripts/plan.yaml`, then run `similarity evaluate` to see whether the new runs changed the results. Once the PR merges, tag the merge commit as a [dataset version](../data/README.md#versions):
+
+```bash
+git tag -s data-YYYY-MM-DD -m "<campaign>" && git push origin data-YYYY-MM-DD
+```

@@ -15,3 +15,7 @@ ldms/<build>/<problem>/<job_id>/ldms_baseline.csv   # idle node memory before or
 The loader keeps only runs with status `ok`, the reference config (1 node, 48 tasks, 1 thread), a particle count and a baseline, that were not killed at their walltime.
 
 To add runs, see [scripts/README.md](../scripts/README.md).
+
+## Versions
+
+A dataset version is the `main` commit that lands a campaign's runs, tagged `data-YYYY-MM-DD`. Results are compared between tags, never between untagged commits. `git tag -l 'data-*'` lists them; `data-2026-12-01` is the 219-run dataset in the top-level README.
