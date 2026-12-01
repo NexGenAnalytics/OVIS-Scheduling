@@ -1,7 +1,5 @@
 .venv
 *.egg-info
 __pycache__
-db.sqlite3
 outputs
 .DS_Store
-/data/*/

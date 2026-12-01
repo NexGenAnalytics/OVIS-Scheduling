@@ -1,86 +1,107 @@
-from common.Simulation import Simulation
-from .converters import CONVERTERS
+from collections import defaultdict
 import csv
-from .metrics import filter_metric, max_value, RESOURCE_METRICS
+from pathlib import Path
+
+from .converters import CONVERTERS
 from .parsing import parse_baseline
+from .simulation import Simulation
 
-def load_one_simulation(path: str):
-  with open(path, newline="") as file:
-    rows_file = list(csv.DictReader(file))
+CPU_METRIC = "cpu_cores_used"
+# Job memory is anonymous plus shared pages above the idle node.
+MEMORY_METRICS = ("mem_anon_kb", "mem_shmem_kb")
+# Nodes, ntasks, ntasks_per_node, omp_num_threads of the runs we compare.
+REFERENCE_CONFIGURATION = ("1", "48", "48", "1")
+# Runs ending this close to their walltime were killed, so their profile is incomplete.
+WALLTIME_SLACK_S = 90.0
 
-  cpu = filter_metric(rows_file, RESOURCE_METRICS["cpu"])
-  memory = filter_metric(rows_file, RESOURCE_METRICS["memory"])
+def _read_rows(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
 
-  cpu_values = [float(row["value"]) for row in cpu]
-  memory_values = [float(row["value"]) for row in memory]
+def _node_memory(rows: list[dict[str, str]]) -> dict[tuple[int, float], float]:
+    """Job memory (anon + shmem) per (node, timestamp)."""
+    totals: dict[tuple[int, float], float] = defaultdict(float)
+    for row in rows:
+        if row["metric"] in MEMORY_METRICS:
+            totals[int(row["component_id"]), float(row["timestamp"])] += float(row["value"])
+    return totals
 
-  cpu_times = [float(row["time_rel_s"]) for row in cpu]
-  memory_times = [float(row["time_rel_s"]) for row in memory]
+def _peak_memory(rows: list[dict[str, str]], baseline: dict[int, dict[str, float]]) -> float | None:
+    """Largest memory any one node uses above its own idle baseline, or None without a full baseline."""
+    totals = _node_memory(rows)
+    idle = {}
+    for node in {node for node, _ in totals}:
+        node_baseline = baseline.get(node, {})
+        if not all(metric in node_baseline for metric in MEMORY_METRICS):
+            return None
+        idle[node] = sum(node_baseline[metric] for metric in MEMORY_METRICS)
+    if not idle:
+        return None
+    return max(max(total - idle[node] for (node, _), total in totals.items()), 1.0)
 
-  return cpu_values, memory_values, cpu_times, memory_times
+def _walltime_seconds(walltime: str) -> float | None:
+    """Slurm [D-]HH:MM:SS as seconds."""
+    if not walltime:
+        return None
+    days, _, clock = walltime.rpartition("-")
+    hours, minutes, seconds = (int(part) for part in clock.split(":"))
+    return int(days or 0) * 86400 + hours * 3600 + minutes * 60 + seconds
 
-def load_simulations(path, debug = False, converter = CONVERTERS["lammps"]):
-  simulations: list[Simulation] = []
+def _is_reference(row: dict[str, str]) -> bool:
+    keys = ("nodes", "ntasks", "ntasks_per_node", "omp_num_threads")
+    return tuple(row[key] for key in keys) == REFERENCE_CONFIGURATION
 
-  path_manifest = path / "lammps_results" / "summary.csv"
-  path_inputdecks = path / "lammps_input_decks"
-  path_profiles = path / "lammps_results"
-
-  with path_manifest.open(newline="", encoding="utf-8") as csv_file:
-    reader = csv.DictReader(csv_file)
-    rows = list(reader)
-
-  if debug:
-    print(f"> {len(rows)} file(s)")
-    count_ok = sum(row["status"] == "ok" for row in rows)
-    print(f"> {count_ok} file(s) OK")
-
-  for row in rows:
-    status = row["status"]
-    if status != "ok": continue
-
-    job_id = row["job_id"]
-    problem = row["problem"]
-    filename = f"in.{problem}"
-
-    particlecount = row["particle_count_final"]
-    if particlecount == '':
-      print(f"!! Job {job_id} has no particle count ...")
-      continue
-
-    path_inputdeck = path_inputdecks / filename
-    path_profile = path_profiles / problem / job_id / "ldms_metrics.csv"
-    path_baseline = path_profiles / problem / job_id / "ldms_baseline.csv"
-
-    inputdeck_str: str = path_inputdeck.read_text(encoding="utf-8")
-    inputdeckcontent: list[Feature] = converter.parse(inputdeck_str)
-
-    cpu_values, memory_values, cpu_times, memory_times = (
-      load_one_simulation(path_profile)
+def load_one_simulation(path: Path):
+    """CPU and per-node job memory time series of one run, for plotting."""
+    rows = _read_rows(path)
+    cpu = [row for row in rows if row["metric"] == CPU_METRIC]
+    memory: dict[float, float] = defaultdict(float)
+    for (_, timestamp), total in _node_memory(rows).items():
+        memory[timestamp] = max(memory[timestamp], total)
+    if not memory:
+        raise ValueError(f"{path} has no {' or '.join(MEMORY_METRICS)} samples; the run predates those metrics.")
+    start = min(float(row["timestamp"]) for row in rows)
+    times = sorted(memory)
+    return (
+        [float(row["value"]) for row in cpu],
+        [memory[time] for time in times],
+        [float(row["time_rel_s"]) for row in cpu],
+        [time - start for time in times],
     )
 
-    max_cpu = max_value(cpu_values)
-    max_memory = max_value(memory_values) # kB
-    total_time = max_value(cpu_times) # seconds
+def load_simulations(path: Path, converter=CONVERTERS["lammps"]) -> list[Simulation]:
+    """Finished reference-configuration runs that have a particle count and a memory baseline."""
+    path_inputdecks = path / "input-decks" / converter.name
+    rows = _read_rows(path / "ldms" / "summary.csv")
 
-    if path_baseline.exists():
-      baseline_str: str = path_baseline.read_text(encoding="utf-8")
-      baselinecontent = parse_baseline(baseline_str)
-    else:
-      baselinecontent = {}
+    simulations: list[Simulation] = []
+    for row in rows:
+        if row["status"] != "ok" or not _is_reference(row) or float(row["particle_count"] or 0) <= 0:
+            continue
 
-    simulation = Simulation(
-      id = int(job_id),
-      name = problem,
-      maxcpu = int(max_cpu), # cores
-      maxmemory = int(max_memory), # kB
-      totaltime = int(total_time), # seconds
-      particlecount = int(float(particlecount)), # particles
-      inputdeck = inputdeckcontent,
-      baseline = baselinecontent,
-    )
-    simulations.append(simulation)
+        path_run = path / "ldms" / row["build"] / row["problem"] / row["job_id"]
+        path_baseline = path_run / "ldms_baseline.csv"
+        if not path_baseline.exists():
+            continue
+        profile = _read_rows(path_run / "ldms_metrics.csv")
+        totaltime = max(float(point["time_rel_s"]) for point in profile)
+        walltime = _walltime_seconds(row["time"])
+        if walltime is not None and totaltime >= walltime - WALLTIME_SLACK_S:
+            continue
+        memory = _peak_memory(profile, parse_baseline(path_baseline.read_text(encoding="utf-8")))
+        cpu = [float(point["value"]) for point in profile if point["metric"] == CPU_METRIC]
+        if memory is None or max(cpu, default=0.0) <= 0:
+            continue
 
-  if debug:
-    print(f"> {len(simulations)} file(s) loaded")
-  return simulations
+        deck = (path_inputdecks / f"in.{row['problem']}").read_text(encoding="utf-8")
+        simulations.append(Simulation(
+            id=int(row["job_id"]),
+            name=row["problem"],
+            maxcpu=max(cpu),
+            maxmemory=memory,
+            totaltime=int(totaltime),
+            particlecount=float(row["particle_count"]),
+            inputdeck=converter.parse(deck),
+        ))
+
+    return simulations

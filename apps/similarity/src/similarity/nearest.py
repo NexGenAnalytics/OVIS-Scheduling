@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import math
 from pathlib import Path
 
@@ -6,67 +7,74 @@ import numpy as np
 
 from common.converters import CONVERTERS
 
-from .Match import Match
-from .SimilarityIndex import SimilarityIndex
 from .distances import nearest
+from .index import SimilarityIndex
 from .profile import RESOURCES, from_targets, resource_scales
-from .work import find_total_steps
 
 UNITS = {"memory": "kB", "cpu": "cores", "duration": "s"}
 
+@dataclass(frozen=True)
+class Match:
+    neighbors: list[str]
+    distance: float
+    cutoff: float
+    predicted: float
+
+    @property
+    def matched(self) -> bool:
+        return self.distance <= self.cutoff
+
 def load_index(path: Path) -> SimilarityIndex:
-  message = "Index uses an incompatible deck feature schema. Rebuild with 'similarity build'."
-  try:
-    index = joblib.load(path)
-  except (AttributeError, ModuleNotFoundError) as error:
-    raise ValueError(message) from error
-  if (
-    not isinstance(index, SimilarityIndex)
-    or index.converter not in CONVERTERS
-    or not hasattr(index.dataset, "columns")
-    or index.feature_names != index.dataset.feature_names
-    or index.dataset.X.shape[1] != len(index.feature_names)
-  ):
-    raise ValueError(message)
-  return index
+    message = "Index uses an incompatible deck feature schema. Rebuild with 'similarity build'."
+    try:
+        index = joblib.load(path)
+    except (AttributeError, ModuleNotFoundError) as error:
+        raise ValueError(message) from error
+    if (
+        not isinstance(index, SimilarityIndex)
+        or index.converter not in CONVERTERS
+        or index.dataset.feature_names != CONVERTERS[index.converter].feature_names()
+        or index.dataset.X.shape[1] != len(index.dataset.feature_names)
+    ):
+        raise ValueError(message)
+    return index
 
 def query(
-  index: SimilarityIndex, content: str, particle_count: float, k: int
+    index: SimilarityIndex, content: str, particle_count: float, k: int
 ) -> dict[str, Match]:
-  if not math.isfinite(particle_count) or particle_count <= 0:
-    raise ValueError("--particle-count must be a positive finite number.")
-  if k < 1:
-    raise ValueError("--k must be at least 1.")
+    if not math.isfinite(particle_count) or particle_count <= 0:
+        raise ValueError("--particle-count must be a positive finite number.")
+    if k < 1:
+        raise ValueError("--k must be at least 1.")
 
-  converter = CONVERTERS[index.converter]
-  deck = converter.parse(content)
-  x = np.asarray([converter.featurize(deck, index.dataset.columns, particle_count)], dtype=float)
-  steps, _ = find_total_steps(content)
-  scales = resource_scales(particle_count, steps)
+    converter = CONVERTERS[index.converter]
+    deck = converter.parse(content)
+    x = np.asarray([converter.featurize(deck, particle_count)], dtype=float)
+    scales = resource_scales(converter, deck, particle_count)
 
-  targets = index.dataset.targets
-  matches = {}
-  for resource, name in enumerate(RESOURCES):
-    distances = index.fitted[name].pairwise(x, index.dataset.X)[0]
-    target, indices = nearest(distances, targets[:, resource], k)
-    matches[name] = Match(
-      neighbors=[index.dataset.names[i] for i in indices],
-      distance=float(distances[indices[0]]),
-      cutoff=index.cutoffs[name],
-      predicted=float(from_targets(target, scales[resource])),
-    )
-  return matches
+    targets = index.dataset.targets
+    matches = {}
+    for resource, name in enumerate(RESOURCES):
+        distances = index.fitted[name].pairwise(x, index.dataset.X)[0]
+        target, indices = nearest(distances, targets[:, resource], k)
+        matches[name] = Match(
+            neighbors=[index.dataset.names[i] for i in indices],
+            distance=float(distances[indices[0]]),
+            cutoff=index.cutoffs[name],
+            predicted=float(from_targets(target, scales[resource])),
+        )
+    return matches
 
 def display_nearest(
-  model_path: Path, inputdeck_path: Path, particle_count: float, k: int
+    model_path: Path, inputdeck_path: Path, particle_count: float, k: int
 ) -> None:
-  index = load_index(model_path)
-  inputdeck = inputdeck_path.read_text(encoding="utf-8")
-  matches = query(index, inputdeck, particle_count, k)
+    index = load_index(model_path)
+    inputdeck = inputdeck_path.read_text(encoding="utf-8")
+    matches = query(index, inputdeck, particle_count, k)
 
-  for resource, match in matches.items():
-    route = f"{', '.join(match.neighbors)} (distance {match.distance:.3g}, cutoff {match.cutoff:.3g})"
-    if match.matched:
-      print(f"{resource:<9} predicted {match.predicted:,.1f} {UNITS[resource]}  <- {route}")
-    else:
-      print(f"{resource:<9} no good match  <- {route}")
+    for resource, match in matches.items():
+        route = f"{', '.join(match.neighbors)} (distance {match.distance:.3g}, cutoff {match.cutoff:.3g})"
+        if match.matched:
+            print(f"{resource:<9} predicted {match.predicted:,.1f} {UNITS[resource]}  <- {route}")
+        else:
+            print(f"{resource:<9} no good match  <- {route}")

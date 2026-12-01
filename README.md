@@ -1,138 +1,50 @@
 # NGA-OVIS
 
-`NexGen Analytics` work for Sandia `Open-source Varnish Information System`.
+NexGen Analytics work for Sandia's OVIS/LDMS: predict a job's peak memory, CPU and duration when it is submitted, so a scheduler can co-locate jobs without exceeding node memory. The roadmap is in the pinned Roadmap issue.
 
-## Commands
-
-### Setup and end working session
+## Setup
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate # for Linux and Mac
-.\.venv\Scripts\activate # for Windows
-(.venv) pip install -r requirements.txt
-
-# ... work here (see Work session) ...
-
-(.venv) deactivate
+source .venv/bin/activate  # Windows: .\.venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-### Setup data
+## Data
 
-See [this README](./data/README.md).
+Measured runs are committed under `data/`; see [data/README.md](data/README.md). New runs are collected on the cluster with the scripts in [scripts/](scripts/README.md).
 
-### Converters
+## Apps
 
-You can precise the converter with: `--converter [name]`.
-List of current converters: `lammps`.
-You can do it for `predicter`, `similarity` and `visualizer` apps.
-Example: `(.venv) predicter --converter [name] {rest of the command}`.
-By default the converter is `lammps`.
+Each app's entry point is `apps/<name>/src/<name>/cli.py`. Every command reads `data/` unless given `--data`.
 
-### Work session
+- `common`: deck parsing, the fixed deck feature vector, and run loading.
+- `similarity`: predicts from the most similar measured runs, and cross-validates that against regressors.
+- `visualizer`: plots of runs and deck variables.
+- `scheduler`: placement drafts, to be rebuilt as a simulator.
 
 ```bash
-(.venv) database --list
-# No jobs found.
-# or
-# [for each jobs] { Job( ... ) }
+similarity evaluate                        # accuracy of every neighbor method and regressor
+similarity build --distance forest         # save the index to outputs/similarity/index.joblib
+similarity nearest --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000 --k 3
 
-(.venv) database --getid [X]
-# Job not found.
-# or
-# Job( ... )
-
-(.venv) hasher
-# WIP
-
-(.venv) predicter --train data/
-# Training neural network, save best model, display graphs.
-
-(.venv) predicter --predict [path]
-# Use best model to make a prediction.
-# predicter --predict data/lammps_input_decks/in.binary_lj_032k_150k
-
-(.venv) scheduler
-# WIP
-# List some code to update: starting with '_'.
-
-(.venv) similarity build --simu [path] --distance [name]
-# Build the index once.
-# similarity build --simu data/ --distance learned_weights
-# similarity build --simu data/ --distance forest
-
-(.venv) similarity evaluate --simu [path]
-# Measures accuracy, standalone benchmark.
-# similarity evaluate --simu data/
-
-(.venv) similarity nearest --input [path] --particle-count [m] --k [n]
-# Predicts for one deck.
-# similarity nearest --input data/lammps_input_decks/in.lj_base_256k_160k --particle-count 256000 --k 3
-
-(.venv) visualizer --hmemory
-# Max memory histogram.
-
-(.venv) visualizer --hcpu
-# Max CPU histogram.
-
-(.venv) visualizer --file [path]
-# Display graph.
-# visualizer --file coul_grid_131k_080k_acc1e3_order7/10903766/ldms_metrics.csv
-
-(.venv) visualizer --x [variable_name]
-# Plot an input variable against max memory.
-# visualizer --x nsteps
-# visualizer --x nx
-# visualizer --x rho
-
-(.venv) visualizer --xy [var_1] [var_2]
-# Display graph between features.
-# visualizer --xy nx particlecount
-# visualizer --xy nsteps temp
-
-(.venv) visualizer --correlation
+visualizer --hmemory                       # histogram of peak job memory (also --hcpu)
+visualizer --xy nx maxmemory              # a deck variable or run measure against another
+visualizer --correlation                   # Spearman correlations between deck variables
+visualizer --file data/ldms/cpu_mpi_omp/lj_base_256k_160k/10932163/ldms_metrics.csv
 ```
 
-## Architecture
+## Results
 
-- `apps` are in orange.
-- `apps work in progress` are in green.
+`similarity evaluate` on 219 runs (Dec. 1 2026), as median error / within ±20% / underestimated by >20%. CPU is omitted: every run uses about 48 cores.
 
-```mermaid
-flowchart TB
+| Held out | Method | Memory | Duration |
+|---|---|---|---|
+| Deck | `forest k=3` | 0.9% / 92% / 5.5% | 13.6% / 58% / 21% |
+| Deck | `regressor extra_trees` | 1.3% / 90% / 5.5% | 16.4% / 57% / 22% |
+| Deck | `regressor mlp` | 4.1% / 82% / 8.7% | 24.7% / 46% / 27% |
+| Family | `forest k=3` | 2.0% / 88% / 5.5% | 25.6% / 44% / 27% |
+| Family | `regressor extra_trees` | 2.3% / 82% / 5.0% | 23.1% / 43% / 29% |
+| Family | `regressor mlp` | 6.0% / 73% / 16.0% | 51.6% / 31% / 49% |
 
-  A["LAMMPS inputs+results"]
-  B["Visualizer"]:::apps
-  C["Database"]:::apps
-
-  E["Common"]:::apps
-  F["Predicter"]:::apps
-  G["Plots"]
-  H["db.sqlite3"]
-  I["Models"]
-  J["Predictions"]
-  K["Hasher"]:::wip
-  L["Scheduler"]:::wip
-  M["LAMMPS inputs"]
-  N["Similarity"]:::apps
-
-  A --> B --> |create| G
-  B --> |use| E
-  F --> |use| E
-  A --> F <--> |train / use| I
-  M --> K --> |store hash| C
-  A --> C --> |store| H
-  F --> |use Models to create| J
-  F <--> |find nearer hash| C
-  F --> |use| K
-  M --> L
-
-  classDef apps fill:#FFA400
-  classDef table fill:#02BAF7
-  classDef wip fill:#0DD63C
-```
-
-
-## TODO
-- only one function to save and load models please
-- only one function to load `saved = joblib.load(model_path)`
+Most runs sit near the ~1.8 GB per-node MPI floor, so memory errors look smaller than they will on larger decks. Repeat runs of one deck differ by up to 100% in duration, which bounds how well duration can be predicted.
