@@ -1,6 +1,9 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 from .dataset import Dataset
+
+DEFAULT_PATH_INDEX = Path("outputs/similarity/index.joblib")
 
 @dataclass(frozen=True)
 class SimilarityIndex:

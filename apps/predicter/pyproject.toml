@@ -1,0 +1,6 @@
+[project]
+name = "predicter"
+version = "0.1.0"
+dependencies = [
+  "similarity==0.1.0"
+]
