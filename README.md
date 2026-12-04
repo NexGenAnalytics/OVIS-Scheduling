@@ -16,17 +16,19 @@ Measured runs are committed under `data/`; see [data/README.md](data/README.md).
 
 ## Apps
 
-Each app's entry point is `apps/<name>/src/<name>/cli.py`. Every command reads `data/` unless given `--data`.
+CLI entry points are in `apps/<name>/src/<name>/cli.py`. Every command reads `data/` unless given `--data`.
 
 - `common`: deck parsing, the fixed deck feature vector, and run loading.
+- `predicter`: provides the shared `Predictor.predict(job) -> Prediction` API.
 - `similarity`: predicts from the most similar measured runs, and cross-validates that against regressors.
 - `visualizer`: plots of runs and deck variables.
-- `scheduler`: placement drafts, to be rebuilt as a simulator.
+- `scheduler`: JSON prediction caller and placement drafts, to be rebuilt as a simulator.
 
 ```bash
 similarity evaluate                        # accuracy of every neighbor method and regressor
 similarity build --distance forest         # save the index to outputs/similarity/index.joblib
 similarity nearest --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000 --k 3
+scheduler predict --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000
 
 visualizer --hmemory                       # histogram of peak job memory (also --hcpu)
 visualizer --xy nx maxmemory              # a deck variable or run measure against another

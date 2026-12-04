@@ -19,6 +19,7 @@ class Match:
     distance: float
     cutoff: float
     predicted: float
+    upper: float
 
     @property
     def matched(self) -> bool:
@@ -56,12 +57,15 @@ def query(
     matches = {}
     for resource, name in enumerate(RESOURCES):
         distances = index.fitted[name].pairwise(x, index.dataset.X)[0]
-        target, indices = nearest(distances, targets[:, resource], k)
+        resource_targets = targets[:, resource]
+        target, indices = nearest(distances, resource_targets, k)
+        upper = max(target, resource_targets[indices].max())
         matches[name] = Match(
             neighbors=[index.dataset.names[i] for i in indices],
             distance=float(distances[indices[0]]),
             cutoff=index.cutoffs[name],
             predicted=float(from_targets(target, scales[resource])),
+            upper=float(from_targets(upper, scales[resource])),
         )
     return matches
 
