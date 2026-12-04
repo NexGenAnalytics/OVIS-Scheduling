@@ -1,0 +1,52 @@
+import math
+from pathlib import Path
+from typing import TypedDict
+
+from similarity.index import DEFAULT_PATH_INDEX
+from similarity.nearest import load_index, query
+
+from .job import Job
+
+class Prediction(TypedDict):
+    """
+    Per-node memory in kB, duration in seconds, and peak CPU in cores.
+
+    (i): Use the largest of up to three neighbor estimates scaled to the
+    submitted job.
+    """
+
+    mem_peak: float | None
+    mem_upper: float | None # (i)
+    duration: float | None
+    duration_upper: float | None # (i)
+    cpu: float | None
+    confidence: float # fraction of resources with usable matches
+    no_match: bool
+    neighbors: dict[str, list[str]] # lists run names
+
+class Predictor:
+    """Load a similarity index once and reuse it across job submissions."""
+
+    def __init__(self, index_path: Path = DEFAULT_PATH_INDEX) -> None:
+        self._index = load_index(index_path)
+
+    def predict(self, job: Job) -> Prediction:
+        matches = query(self._index, job.deck, job.particle_count, k=3)
+        usable = {
+            name: match for name, match in matches.items()
+            if match.matched and math.isfinite(match.predicted) and math.isfinite(match.upper)
+        }
+        memory = usable.get("memory")
+        duration = usable.get("duration")
+        cpu = usable.get("cpu")
+
+        return Prediction(
+            mem_peak=memory.predicted if memory else None,
+            mem_upper=memory.upper if memory else None,
+            duration=duration.predicted if duration else None,
+            duration_upper=duration.upper if duration else None,
+            cpu=cpu.predicted if cpu else None,
+            confidence=len(usable) / len(matches),
+            no_match=len(usable) < len(matches),
+            neighbors={name: match.neighbors for name, match in matches.items()},
+        )
