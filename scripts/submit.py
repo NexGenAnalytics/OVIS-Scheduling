@@ -22,8 +22,9 @@ METRICS = [
     "mem_kernel_kb", "mem_committed_kb", "mem_cached_kb", "cpu_cores_used",
 ]
 
+APP = "lammps"
 REPO = Path(__file__).resolve().parents[1]
-DECKS_DIR = REPO / "data" / "input-decks" / "lammps"
+DECKS_DIR = REPO / "data" / "input-decks" / APP
 PLAN = REPO / "scripts" / "plan.yaml"
 MANIFESTS_DIR = REPO / "data" / "manifests"
 RUNNER = REPO / "scripts" / "run.sh"
@@ -58,7 +59,7 @@ def resolve_jobs(defaults, overrides, problems):
             bad = set(entry) - PLAN_KEYS
             if bad:
                 raise ValueError(f"{problem}: unknown plan keys {', '.join(sorted(bad))}")
-            job = {**defaults, **entry, "problem": problem, "input_deck": f"in.{problem}"}
+            job = {**defaults, **entry, "app": APP, "problem": problem, "input_deck": f"in.{problem}"}
             job["ntasks"] = job["nodes"] * job["ntasks_per_node"]
             if isinstance(job["time"], int):  # YAML reads unquoted 12:00:00 as base-60 seconds
                 job["time"] = "{}:{:02d}:{:02d}".format(job["time"] // 3600, job["time"] // 60 % 60, job["time"] % 60)

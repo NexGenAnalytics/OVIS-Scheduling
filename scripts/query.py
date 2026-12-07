@@ -29,7 +29,7 @@ RESOURCE_COLUMNS = [
     "nodes", "ntasks", "ntasks_per_node", "omp_num_threads", "time", "deck_sha256",
     "particle_count", "particle_count_final",
 ]
-MANIFEST_COLUMNS = ["build", "problem", *RESOURCE_COLUMNS]
+MANIFEST_COLUMNS = ["app", "build", "problem", *RESOURCE_COLUMNS]
 SUMMARY_COLUMNS = ["job_id", *MANIFEST_COLUMNS, "components", "rows", "out_csv", "status"]
 BASELINE_COLUMNS = ["job_id", "component_id", "metric", "unit", "value", "samples"]
 
@@ -101,7 +101,7 @@ def load_manifest(path: Path) -> tuple[list[str], dict[int, dict]]:
     parsed = {}
     for job_id, job_cfg in jobs.items():
         job_cfg = job_cfg or {}
-        missing = [key for key in ("build", "problem") if not job_cfg.get(key)]
+        missing = [key for key in ("app", "build", "problem") if not job_cfg.get(key)]
         if missing:
             raise ValueError(f"{path}: job {job_id} is missing {', '.join(missing)}")
         parsed[int(job_id)] = job_cfg

@@ -17,8 +17,8 @@ class TestSimilarity(unittest.TestCase):
         first = "units lj\npair_style lj/cut 2.5\nrun 100\n"
         second = "units metal\npair_style eam\nrun 100\n"
         simulations = [
-            Simulation(1, "first_32k", 4, 1024, 20, 32000, parse_inputdeck(first)),
-            Simulation(2, "second_64k", 8, 4096, 35, 64000, parse_inputdeck(second)),
+            Simulation(1, "first_32k", 1, 48, 1, 4, 1024, 20, 32000, parse_inputdeck(first)),
+            Simulation(2, "second_64k", 1, 48, 1, 8, 4096, 35, 64000, parse_inputdeck(second)),
         ]
         dataset = build_dataset(simulations, converter)
         self.assertEqual(dataset.feature_names, converter.feature_names())
