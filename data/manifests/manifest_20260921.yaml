@@ -3,6 +3,7 @@ metrics:
 - cpu_cores_used
 jobs:
   10798767:
+    app: lammps
     build: cpu_mpi_omp
     problem: binary_lj_032k_150k
     input_deck: in.binary_lj_032k_150k
@@ -11,6 +12,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798768:
+    app: lammps
     build: cpu_mpi_omp
     problem: charged_lj_pppm_032k_040k
     input_deck: in.charged_lj_pppm_032k_040k
@@ -19,6 +21,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798769:
+    app: lammps
     build: cpu_mpi_omp
     problem: lj_melt_032k_170k_seedA
     input_deck: in.lj_melt_032k_170k_seedA
@@ -27,6 +30,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798770:
+    app: lammps
     build: cpu_mpi_omp
     problem: lj_melt_032k_170k_seedB
     input_deck: in.lj_melt_032k_170k_seedB
@@ -35,6 +39,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798771:
+    app: lammps
     build: cpu_mpi_omp
     problem: lj_melt_032k_dense_160k
     input_deck: in.lj_melt_032k_dense_160k
@@ -43,6 +48,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798772:
+    app: lammps
     build: cpu_mpi_omp
     problem: lj_melt_032k_hot_170k
     input_deck: in.lj_melt_032k_hot_170k
@@ -51,6 +57,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798773:
+    app: lammps
     build: cpu_mpi_omp
     problem: lj_melt_108k_070k
     input_deck: in.lj_melt_108k_070k
@@ -59,6 +66,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798774:
+    app: lammps
     build: cpu_mpi_omp
     problem: lj_npt_032k_150k
     input_deck: in.lj_npt_032k_150k
@@ -67,6 +75,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798775:
+    app: lammps
     build: cpu_mpi_omp
     problem: lj_nvt_032k_170k
     input_deck: in.lj_nvt_032k_170k
@@ -75,6 +84,7 @@ jobs:
     omp_num_threads: 1
     time: 01:00:00
   10798776:
+    app: lammps
     build: cpu_mpi_omp
     problem: morse_fluid_032k_120k
     input_deck: in.morse_fluid_032k_120k

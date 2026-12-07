@@ -20,7 +20,7 @@ The roadmap, who owns what, and the order of work are in the pinned issue #68.
 - **Prediction:** a similarity index (`apps/similarity`, `forest k=3`) predicts from the most similar measured runs and beats the MLP regressor. Memory is accurate. Duration is not, because repeat runs of one deck differ by up to 100%.
 - **The costly error is underestimating memory**, because that causes an OOM kill. Report the share of runs underestimated by more than 20% alongside median error.
 - **Memory target:** the per-node peak of `mem_anon_kb + mem_shmem_kb` minus that node's idle baseline (`ldms_baseline.csv`), computed in `common/loading.py`. Runs without a baseline are skipped. Raw `mem_active_kb` is a different measure; don't compare results across the two.
-- **Data covers one configuration:** LAMMPS only, 1 node, 48 tasks, 1 thread, run on exclusive nodes; the loader keeps only those runs. LDMS memory is node-level, so it can't be split between co-located jobs.
+- **Data is mostly one configuration:** LAMMPS only, on exclusive nodes, mostly 1 node, 48 tasks, 1 thread. The loader returns every config; `similarity` keeps only that reference config. LDMS memory is node-level, so it can't be split between co-located jobs.
 - **Features** are a fixed, named vector parsed statically from the input deck (`DECK_FEATURE_NAMES` in `common/decker.py`) plus particle count. Never derive columns from a dataset: saved indexes and models depend on this schema. The parser does not interpret `include`, loops or `if`/`jump`.
 
 Contracts between workstreams. Change them only with the issue that owns them:

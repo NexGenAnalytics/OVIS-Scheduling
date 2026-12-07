@@ -12,6 +12,8 @@ from .nearest import display_nearest
 from .profile import build_dataset
 
 DEFAULT_PATH_INDEX = Path("outputs/similarity/index.joblib")
+# Deck features carry no resource config, so the index compares runs of one config only.
+REFERENCE_CONFIGURATION = (1, 48, 1)  # nodes, ntasks, omp_num_threads
 
 def init_parser() -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="similarity")
@@ -38,7 +40,11 @@ def init_parser() -> argparse.Namespace:
     return args
 
 def load_dataset(path: Path) -> Dataset:
-    return build_dataset(load_simulations(path), CONVERTERS["lammps"])
+    simulations = [
+        simulation for simulation in load_simulations(path)
+        if (simulation.nodes, simulation.ntasks, simulation.omp_num_threads) == REFERENCE_CONFIGURATION
+    ]
+    return build_dataset(simulations, CONVERTERS["lammps"])
 
 def main() -> None:
     args = init_parser()

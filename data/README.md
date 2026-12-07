@@ -10,9 +10,9 @@ ldms/<build>/<problem>/<job_id>/ldms_metrics.csv    # LDMS samples, long format
 ldms/<build>/<problem>/<job_id>/ldms_baseline.csv   # idle node memory before or after the job
 ```
 
-`summary.csv` columns: job and resource config from the manifest (`build`, `problem`, `nodes`, `ntasks`, `ntasks_per_node`, `omp_num_threads`, `time`, `deck_sha256`, `particle_count`, `particle_count_final`), then what the query found (`components`, `rows`, `out_csv`, `status`).
+`summary.csv` columns: job and resource config from the manifest (`app`, `build`, `problem`, `nodes`, `ntasks`, `ntasks_per_node`, `omp_num_threads`, `time`, `deck_sha256`, `particle_count`, `particle_count_final`), then what the query found (`components`, `rows`, `out_csv`, `status`).
 
-The loader keeps only runs with status `ok`, the reference config (1 node, 48 tasks, 1 thread), a particle count and a baseline, that were not killed at their walltime.
+`app` names the simulation code (only `lammps` so far); `scripts/submit.py` writes it into the manifest. The loader keeps runs of its converter's app and any resource config with status `ok`, a particle count and a baseline, that were not killed at their walltime. `similarity` then keeps only the reference config (1 node, 48 tasks, 1 thread), because deck features carry no resource config.
 
 To add runs, see [scripts/README.md](../scripts/README.md).
 

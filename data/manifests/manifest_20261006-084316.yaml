@@ -3,6 +3,7 @@ metrics:
 - cpu_cores_used
 jobs:
   10852138:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -15,6 +16,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/binary_lj_032k_150k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:16'
   10852139:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -27,6 +29,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/charged_lj_pppm_032k_040k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:16'
   10852140:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -39,6 +42,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_020k_ewald/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:16'
   10852141:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -51,6 +55,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_040k_acc1e6/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:16'
   10852142:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -63,6 +68,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:16'
   10852143:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 16
@@ -75,6 +81,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k/20261006-084316_2n16p1t
     submitted: '2026-10-06T08:43:16'
   10852144:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 16
@@ -87,6 +94,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k/20261006-084316_4n16p1t
     submitted: '2026-10-06T08:43:16'
   10852145:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 12
@@ -99,6 +107,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k/20261006-084316_1n12p4t
     submitted: '2026-10-06T08:43:16'
   10852146:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -111,6 +120,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_acc1e3/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852147:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -123,6 +133,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_acc1e5/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852148:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -135,6 +146,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_coulcut/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852149:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -147,6 +159,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_debye/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852150:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -159,6 +172,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_dsf/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852151:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -171,6 +185,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_nx32/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852152:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -183,6 +198,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_order4/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852153:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -195,6 +211,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_order7/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852154:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -207,6 +224,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_pppmcg/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852155:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -219,6 +237,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_pppmdisp/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852156:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -231,6 +250,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_q05/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852157:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -243,6 +263,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_rc40/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852158:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -255,6 +276,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_rc80/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852159:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -267,6 +289,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_062k_080k_seed/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852160:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -279,6 +302,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/coul_pppm_1000k_040k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:17'
   10852161:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -291,6 +315,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/deposit_lj_119k_060k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852162:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -303,6 +328,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/deposit_lj_144k_060k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852163:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -315,6 +341,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/deposit_lj_144k_060k_cold/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852164:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -327,6 +354,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/deposit_lj_574k_220k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:17'
   10852165:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -339,6 +367,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/gran_pour_060k_200k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852166:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -351,6 +380,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/gran_pour_120k_200k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:17'
   10852167:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -363,6 +393,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/gran_pour_120k_200k_hertz/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:18'
   10852168:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -375,6 +406,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/gran_pour_120k_200k_poly/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:18'
   10852169:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -387,6 +419,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/gran_pour_480k_200k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:18'
   10852170:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -399,6 +432,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/hybrid_ljmorse_256k_300k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852171:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -411,6 +445,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_2048k_400k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:18'
   10852172:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -423,6 +458,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852173:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -435,6 +471,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:18'
   10852174:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -447,6 +484,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:18'
   10852175:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -459,6 +497,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:18'
   10852176:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 12
@@ -471,6 +510,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k/20261006-084316_1n12p4t
     submitted: '2026-10-06T08:43:18'
   10852177:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -483,6 +523,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k_hot/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852178:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -495,6 +536,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k_quench/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852179:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -507,6 +549,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/ka_glass_256k_240k_x50/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852180:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -519,6 +562,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain010_202k_360k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852181:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -531,6 +575,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain025_202k_360k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852182:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -543,6 +588,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:18'
   10852183:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -555,6 +601,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:18'
   10852184:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -567,6 +614,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:19'
   10852185:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -579,6 +627,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:19'
   10852186:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 12
@@ -591,6 +640,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k/20261006-084316_1n12p4t
     submitted: '2026-10-06T08:43:19'
   10852187:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -603,6 +653,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k_harmonic/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852188:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -615,6 +666,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k_lj25/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852189:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -627,6 +679,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_202k_360k_nve/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852190:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -639,6 +692,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain050_410k_360k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852191:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -651,6 +705,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain100_202k_360k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852192:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -663,6 +718,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain100_3240k_400k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:19'
   10852193:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -675,6 +731,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_chain200_205k_360k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852194:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -687,6 +744,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/kg_polyampholyte_090k_120k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852195:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -699,6 +757,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj2d_hex_15995k_200k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:19'
   10852196:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -711,6 +770,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj2d_hex_500k_240k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:19'
   10852197:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -723,6 +783,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj2d_hex_500k_240k_langevin/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852198:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -735,6 +796,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj2d_hex_500k_240k_rc40/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852199:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -747,6 +809,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj2d_hex_980k_240k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852200:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -759,6 +822,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_080k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852201:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -771,6 +835,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852202:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -783,6 +848,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:20'
   10852203:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -795,6 +861,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:20'
   10852204:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -807,6 +874,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:20'
   10852205:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 12
@@ -819,6 +887,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k/20261006-084316_1n12p4t
     submitted: '2026-10-06T08:43:20'
   10852206:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -831,6 +900,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_bcc/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852207:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -843,6 +913,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_berendsen/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852208:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -855,6 +926,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_binsize/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:20'
   10852209:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -867,6 +939,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_commcut/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852210:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -879,6 +952,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_delay5/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852211:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -891,6 +965,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_dt0025/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852212:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -903,6 +978,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_dt0075/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852213:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -915,6 +991,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_dump/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852214:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -927,6 +1004,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_eps05/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852215:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -939,6 +1017,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_every10/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852216:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -951,6 +1030,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_expand/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852217:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -963,6 +1043,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_gromacs/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852218:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -975,6 +1056,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_langevin/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852219:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -987,6 +1069,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_lj96/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:21'
   10852220:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -999,6 +1082,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_loopall/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:22'
   10852221:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1011,6 +1095,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_maphash/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:22'
   10852222:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1023,6 +1108,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_mass2/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:22'
   10852223:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1035,6 +1121,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_metal/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:22'
   10852224:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1047,6 +1134,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_mie126/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:22'
   10852225:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1059,6 +1147,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_mie147/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:22'
   10852226:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1071,6 +1160,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_momentum/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:22'
   10852227:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1083,6 +1173,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_morse/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852228:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1095,6 +1186,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_msd/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852229:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1107,6 +1199,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_neighpage/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852230:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1119,6 +1212,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_newtonoff/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852231:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1131,6 +1225,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_nosort/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852232:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1143,6 +1238,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_nph/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852233:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1155,6 +1251,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_npt/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852234:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1167,6 +1264,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_nvt/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852235:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1179,6 +1277,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_opt/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852236:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1191,6 +1290,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_procs2d/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:23'
   10852237:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1203,6 +1303,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_rc30/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:24'
   10852238:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1215,6 +1316,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_rc35/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:24'
   10852239:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1227,6 +1329,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_rdf/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:24'
   10852240:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1239,6 +1342,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_rescale/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:24'
   10852241:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1251,6 +1355,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_rho065/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:24'
   10852242:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1263,6 +1368,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_rho100/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:24'
   10852243:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1275,6 +1381,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_seed/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:24'
   10852244:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1287,6 +1394,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_shift/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852245:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1299,6 +1407,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_skin01/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852246:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1311,6 +1420,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_skin10/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852247:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1323,6 +1433,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_slabshape/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852248:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1335,6 +1446,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_smoothlin/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852249:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1347,6 +1459,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_soft/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852250:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1359,6 +1472,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_split5/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852251:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1371,6 +1485,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_stressatom/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852252:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1383,6 +1498,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_tail/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852253:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1395,6 +1511,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_temp01/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:25'
   10852254:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1407,6 +1524,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_temp15/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852255:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1419,6 +1537,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_thermo1/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852256:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1431,6 +1550,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_thermo1000/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852257:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1443,6 +1563,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_velgauss/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852258:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1455,6 +1576,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_wallz/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852259:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1467,6 +1589,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_wca/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852260:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1479,6 +1602,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_wildcoeff/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852261:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1491,6 +1615,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_160k_yukawa/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:26'
   10852262:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1503,6 +1628,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_2000k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:27'
   10852263:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1515,6 +1641,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_base_256k_320k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:27'
   10852264:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1527,6 +1654,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_evap_500k_050k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:27'
   10852265:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1539,6 +1667,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_evap_500k_050k_slow/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:27'
   10852266:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -1551,6 +1680,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_evap_8002k_100k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:27'
   10852267:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1563,6 +1693,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_melt_032k_170k_seedA/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:27'
   10852268:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1575,6 +1706,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_melt_032k_170k_seedB/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:28'
   10852269:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1587,6 +1719,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_melt_032k_dense_160k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:28'
   10852270:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1599,6 +1732,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_melt_032k_hot_170k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:28'
   10852271:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1611,6 +1745,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_melt_108k_070k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:29'
   10852272:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1623,6 +1758,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_meltquench_256k_200k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:29'
   10852273:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1635,6 +1771,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_meltquench_256k_200k_heatonly/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:29'
   10852274:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1647,6 +1784,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_minimize_256k_105k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:29'
   10852275:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1659,6 +1797,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_minimize_256k_105k_fire/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:29'
   10852276:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1671,6 +1810,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_npt_032k_150k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:29'
   10852277:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1683,6 +1823,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_nvt_032k_170k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:29'
   10852278:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1695,6 +1836,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_pulse_1049k_168k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:30'
   10852279:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1707,6 +1849,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_shear3d_256k_160k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:30'
   10852280:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -1719,6 +1862,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_004k_6000k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:30'
   10852281:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -1731,6 +1875,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_016k_1600k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:30'
   10852282:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1743,6 +1888,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_1049k_100k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:30'
   10852283:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1755,6 +1901,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_131k_160k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:30'
   10852284:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1767,6 +1914,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_2048k_050k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:30'
   10852285:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -1779,6 +1927,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_32000k_050k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:31'
   10852286:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1791,6 +1940,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_4000k_025k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:31'
   10852287:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1803,6 +1953,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_442k_160k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:31'
   10852288:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1815,6 +1966,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_702k_160k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:31'
   10852289:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -1827,6 +1979,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_size_8002k_012k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:31'
   10852290:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1839,6 +1992,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_slab_259k_200k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:31'
   10852291:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1851,6 +2005,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_slab_259k_200k_balance/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:31'
   10852292:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1863,6 +2018,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_slab_259k_200k_procs/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:32'
   10852293:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1875,6 +2031,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_softpush_256k_170k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:32'
   10852294:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1887,6 +2044,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_stairdown_512k_180k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:32'
   10852295:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -1899,6 +2057,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_stairup_16384k_400k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:32'
   10852296:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1911,6 +2070,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_stairup_256k_240k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:32'
   10852297:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1923,6 +2083,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_stairup_512k_300k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:32'
   10852298:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1935,6 +2096,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_vecramp_131k_4000k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:32'
   10852299:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1947,6 +2109,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_vecramp_131k_600k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:33'
   10852300:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1959,6 +2122,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/lj_vecramp_131k_600k_every10/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:33'
   10852301:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1971,6 +2135,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/morse_fluid_032k_120k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:33'
   10852302:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1983,6 +2148,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/mp_thermal_259k_200k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:33'
   10852303:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -1995,6 +2161,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/mp_viscosity_259k_200k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:34'
   10852304:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -2007,6 +2174,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/nacl_bmh_064k_024k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:34'
   10852305:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -2019,6 +2187,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/nacl_bmh_064k_024k_rc8/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:34'
   10852306:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -2031,6 +2200,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/nacl_bmh_064k_024k_solid/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:34'
   10852307:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -2043,6 +2213,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/nacl_bmh_512k_040k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:34'
   10852308:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2055,6 +2226,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/nemd2d_shear_144k_600k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:34'
   10852309:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2067,6 +2239,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/nemd2d_shear_144k_600k_rc25/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:34'
   10852310:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2079,6 +2252,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/nemd2d_shear_144k_600k_slow/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:35'
   10852311:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -2091,6 +2265,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/obstacle2d_flow_079k_1200k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:35'
   10852312:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -2103,6 +2278,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/obstacle2d_flow_079k_1200k_weak/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:35'
   10852313:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -2115,6 +2291,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/rigid_cubes_1049k_500k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:35'
   10852314:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2127,6 +2304,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/rigid_cubes_131k_160k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:35'
   10852315:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2139,6 +2317,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/rigid_cubes_131k_160k_global/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:35'
   10852316:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2151,6 +2330,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/rigid_cubes_131k_160k_noexclude/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:36'
   10852317:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2163,6 +2343,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:36'
   10852318:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 16
@@ -2175,6 +2356,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k/20261006-084316_1n16p1t
     submitted: '2026-10-06T08:43:36'
   10852319:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 2
     ntasks_per_node: 48
@@ -2187,6 +2369,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k/20261006-084316_2n48p1t
     submitted: '2026-10-06T08:43:36'
   10852320:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48
@@ -2199,6 +2382,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k/20261006-084316_4n48p1t
     submitted: '2026-10-06T08:43:36'
   10852321:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 12
@@ -2211,6 +2395,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k/20261006-084316_1n12p4t
     submitted: '2026-10-06T08:43:36'
   10852322:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2223,6 +2408,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k_melt/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:36'
   10852323:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2235,6 +2421,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k_npt/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:37'
   10852324:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2247,6 +2434,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_110k_300k_t300/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:37'
   10852325:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2259,6 +2447,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_sw_262k_300k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:37'
   10852326:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 1
     ntasks_per_node: 48
@@ -2271,6 +2460,7 @@ jobs:
     run_dir: /gpfs/cwschil/Scheduling/runs/cpu_mpi_omp/si_tersoff_110k_300k/20261006-084316_1n48p1t
     submitted: '2026-10-06T08:43:37'
   10852327:
+    app: lammps
     build: cpu_mpi_omp
     nodes: 4
     ntasks_per_node: 48

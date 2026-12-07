@@ -9,8 +9,6 @@ from .simulation import Simulation
 CPU_METRIC = "cpu_cores_used"
 # Job memory is anonymous plus shared pages above the idle node.
 MEMORY_METRICS = ("mem_anon_kb", "mem_shmem_kb")
-# Nodes, ntasks, ntasks_per_node, omp_num_threads of the runs we compare.
-REFERENCE_CONFIGURATION = ("1", "48", "48", "1")
 # Runs ending this close to their walltime were killed, so their profile is incomplete.
 WALLTIME_SLACK_S = 90.0
 
@@ -47,10 +45,6 @@ def _walltime_seconds(walltime: str) -> float | None:
     hours, minutes, seconds = (int(part) for part in clock.split(":"))
     return int(days or 0) * 86400 + hours * 3600 + minutes * 60 + seconds
 
-def _is_reference(row: dict[str, str]) -> bool:
-    keys = ("nodes", "ntasks", "ntasks_per_node", "omp_num_threads")
-    return tuple(row[key] for key in keys) == REFERENCE_CONFIGURATION
-
 def load_one_simulation(path: Path):
     """CPU and per-node job memory time series of one run, for plotting."""
     rows = _read_rows(path)
@@ -70,13 +64,13 @@ def load_one_simulation(path: Path):
     )
 
 def load_simulations(path: Path, converter=CONVERTERS["lammps"]) -> list[Simulation]:
-    """Finished reference-configuration runs that have a particle count and a memory baseline."""
+    """Finished runs of the converter's app, in any configuration, that have a particle count and a memory baseline."""
     path_inputdecks = path / "input-decks" / converter.name
     rows = _read_rows(path / "ldms" / "summary.csv")
 
     simulations: list[Simulation] = []
     for row in rows:
-        if row["status"] != "ok" or not _is_reference(row) or float(row["particle_count"] or 0) <= 0:
+        if row["app"] != converter.name or row["status"] != "ok" or float(row["particle_count"] or 0) <= 0:
             continue
 
         path_run = path / "ldms" / row["build"] / row["problem"] / row["job_id"]
@@ -97,6 +91,9 @@ def load_simulations(path: Path, converter=CONVERTERS["lammps"]) -> list[Simulat
         simulations.append(Simulation(
             id=int(row["job_id"]),
             name=row["problem"],
+            nodes=int(row["nodes"]),
+            ntasks=int(row["ntasks"]),
+            omp_num_threads=int(row["omp_num_threads"]),
             maxcpu=max(cpu),
             maxmemory=memory,
             totaltime=int(totaltime),

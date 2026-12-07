@@ -6,6 +6,9 @@ from .feature import Feature
 class Simulation:
     id: int
     name: str
+    nodes: int
+    ntasks: int # MPI ranks across all nodes
+    omp_num_threads: int
     maxcpu: float # cores
     # Peak memory of any one node above its idle baseline.
     maxmemory: float # kB
