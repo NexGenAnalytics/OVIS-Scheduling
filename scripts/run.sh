@@ -18,4 +18,19 @@ fi
 
 { env | grep '^SLURM_' | sort; module list 2>&1; } > run_metadata.txt
 
-srun "${LMP}" ${omp_args[@]+"${omp_args[@]}"} -in "${DECK}" -log log.lammps
+status=0
+srun "${LMP}" ${omp_args[@]+"${omp_args[@]}"} -in "${DECK}" -log log.lammps || status=$?
+
+# Reference per-job peak to check LDMS against (#53): each node's job cgroup, as "<host> <bytes>".
+# The job cgroup is this step's cgroup path cut at job_<id>; cgroup v2 names the file memory.peak, v1 max_usage_in_bytes.
+srun --ntasks-per-node=1 --cpus-per-task=1 bash -c '
+    rel=$(awk -F: "/:memory:|^0::/ {print \$3; exit}" /proc/self/cgroup)
+    job=${rel%%/job_${SLURM_JOB_ID}/*}/job_${SLURM_JOB_ID}
+    for root in /sys/fs/cgroup/memory /sys/fs/cgroup; do
+        for file in memory.peak memory.max_usage_in_bytes; do
+            [ -r "${root}${job}/${file}" ] && { echo "$(hostname -s) $(cat "${root}${job}/${file}")"; exit; }
+        done
+    done
+    echo "$(hostname -s) missing" ' > cgroup_peak.txt || true
+
+exit "${status}"

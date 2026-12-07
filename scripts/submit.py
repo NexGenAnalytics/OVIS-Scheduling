@@ -20,6 +20,7 @@ PARTITION = "batch"
 METRICS = [
     "mem_active_kb", "mem_anon_kb", "mem_anon_huge_kb", "mem_shmem_kb", "mem_used_kb",
     "mem_kernel_kb", "mem_committed_kb", "mem_cached_kb", "cpu_cores_used",
+    "vm_anon_kb", "vm_shmem_kb", "vm_pgalloc_kb_per_s",
 ]
 
 APP = "lammps"
@@ -28,7 +29,7 @@ DECKS_DIR = REPO / "data" / "input-decks" / APP
 PLAN = REPO / "scripts" / "plan.yaml"
 MANIFESTS_DIR = REPO / "data" / "manifests"
 RUNNER = REPO / "scripts" / "run.sh"
-RECORDER = REPO / "scripts" / "record_particles.py"
+RECORDERS = [REPO / "scripts" / "record_particles.py", REPO / "scripts" / "record_memory.py"]
 ROOT = Path(os.environ.get("SCHEDULING_ROOT", f"/gpfs/{getpass.getuser()}/Scheduling"))
 
 PLAN_KEYS = {"build", "nodes", "ntasks_per_node", "omp_num_threads", "time", "repeats"}
@@ -114,19 +115,20 @@ def submit(cmd):
 
 
 def collector_cmd(manifest, job_ids, root):
-    """Job that records particle counts into the manifest once every run has ended."""
+    """Job that records particle counts and reference memory measures once every run has ended."""
     return [
         "sbatch", "--parsable",
         "--account", ACCOUNT,
         "--partition", PARTITION,
-        "--job-name", "record_particles",
+        "--job-name", "record_runs",
         "--nodes", "1",
         "--ntasks", "1",
         "--time", "00:15:00",
         "--dependency", "afterany:" + ":".join(str(job_id) for job_id in job_ids),
         "--chdir", str(root / "runs"),
-        "--output", "record_particles-%j.out",
-        "--wrap", f"{sys.executable} {RECORDER} {manifest}",
+        "--output", "record_runs-%j.out",
+        # One recorder failing must not skip the other.
+        "--wrap", "; ".join(f"{sys.executable} {recorder} {manifest}" for recorder in RECORDERS),
     ]
 
 
@@ -191,7 +193,7 @@ def main():
         print(" ".join(collector))
         return
     print(f"\nWrote manifest: {manifest}")
-    print(f"Submitted particle-count recorder: {submit(collector)}. Commit the manifest after it completes.")
+    print(f"Submitted run recorder: {submit(collector)}. Commit the manifest and job_memory.csv files after it completes.")
 
 
 if __name__ == "__main__":

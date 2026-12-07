@@ -23,7 +23,7 @@ python3 scripts/submit.py --dry-run -p 'lj_*'   # check the sbatch commands
 python3 scripts/submit.py -p 'lj_*'
 ```
 
-This writes `data/manifests/manifest_<stamp>.yaml` and queues `record_particles.py`, which adds each run's particle counts to the manifest after all jobs end.
+This writes `data/manifests/manifest_<stamp>.yaml` and queues a recorder job that runs after all jobs end. `record_particles.py` adds each run's particle counts to the manifest. `record_memory.py` writes each run's `job_memory.csv` from its cgroup peak (which `run.sh` records) and `sacct`.
 
 ## 3. Query LDMS
 
@@ -32,6 +32,8 @@ After the recorder job finishes, on a node with `sosdb`:
 ```bash
 python3 scripts/query.py data/manifests/manifest_<stamp>.yaml
 ```
+
+To check that a schema such as `vmstat` exists and which columns it has, print what it holds for the manifest's first job: `python3 scripts/query.py <manifest> --peek vmstat`. Each metric in `query.py`'s `METRICS` names its schema and columns.
 
 This writes per-job `ldms_metrics.csv` and `ldms_baseline.csv` (idle node memory within 600 s of the job) and merges the jobs' rows into `data/ldms/summary.csv`, replacing earlier rows for the same jobs. If particle counts were recorded later, run again with `--refresh-summary` to update only those summary rows.
 

@@ -20,6 +20,9 @@ SOS_DATABASE = "/storage/manzano/sos/database"
 
 MEM_SCHEMA = "meminfo_toss4"
 CPU_SCHEMA = "procstat_96"
+# Check the name with --peek before the first campaign that queries it.
+VM_SCHEMA = "vmstat"
+PAGE_KB = 4
 
 CHUNK_ROWS = 1024 * 1024
 
@@ -50,6 +53,8 @@ class MetricSpec(NamedTuple):
     columns: tuple[str, ...]
     derive: Deriver
     unit: str
+    # Rates of change have no idle level to subtract.
+    rate: bool = False
 
 
 def gauge(*columns: str) -> MetricSpec:
@@ -63,13 +68,23 @@ def difference(minuend: str, subtrahend: str) -> MetricSpec:
                       lambda df: df[minuend].astype(float) - df[subtrahend].astype(float), "kB")
 
 
-def cpu_rate(*columns: str) -> MetricSpec:
-    """CPU jiffy counters differentiated into cores in use."""
+def pages(*columns: str) -> MetricSpec:
+    """vmstat page counts as kB, summed if several."""
+    return MetricSpec(VM_SCHEMA, columns, lambda df: sum(df[column].astype(float) for column in columns) * PAGE_KB, "kB")
+
+
+def per_second(schema: str, columns: tuple[str, ...], scale: float, unit: str) -> MetricSpec:
+    """Counters summed and differentiated into a per-second rate."""
     def derive(df: pd.DataFrame) -> pd.Series:
         total = sum(df[column].astype(float) for column in columns)
-        # procstat counts USER_HZ (100 per second) jiffies.
-        return total.diff() / df["timestamp"].diff() / 100.0
-    return MetricSpec(CPU_SCHEMA, columns, derive, "cores")
+        return total.diff() / df["timestamp"].diff() * scale
+    return MetricSpec(schema, columns, derive, unit, rate=True)
+
+
+def cpu_rate(*columns: str) -> MetricSpec:
+    """CPU jiffy counters differentiated into cores in use."""
+    # procstat counts USER_HZ (100 per second) jiffies.
+    return per_second(CPU_SCHEMA, columns, 1 / 100.0, "cores")
 
 
 # Add a metric by adding a row here; nothing downstream needs to change.
@@ -84,6 +99,11 @@ METRICS: dict[str, MetricSpec] = {
     "mem_committed_kb": gauge("Committed_AS"),
     "mem_cached_kb": gauge("Cached"),
     "cpu_cores_used": cpu_rate("user", "sys"),
+    # vmstat page counters (#53), to compare against the meminfo target.
+    "vm_anon_kb": pages("nr_anon_pages"),
+    "vm_shmem_kb": pages("nr_shmem"),
+    "vm_pgalloc_kb_per_s": per_second(
+        VM_SCHEMA, ("pgalloc_dma", "pgalloc_dma32", "pgalloc_normal", "pgalloc_movable"), PAGE_KB, "kB/s"),
 }
 
 
@@ -181,9 +201,9 @@ def collect_job(query: QueryFn, job_id: int, metrics: Iterable[str]) -> pd.DataF
     return tidy[TIDY_COLUMNS]
 
 
-def build_node_select(columns: Iterable[str], component_id: int) -> str:
+def build_node_select(schema: str, columns: Iterable[str], component_id: int) -> str:
     columns = ", ".join(("timestamp", "job_id", *columns))
-    return f"select {columns} from {MEM_SCHEMA} where component_id == {component_id} order_by comp_time_job"
+    return f"select {columns} from {schema} where component_id == {component_id} order_by comp_time_job"
 
 
 def idle_window(node: pd.DataFrame, start: float, end: float) -> pd.DataFrame:
@@ -195,27 +215,36 @@ def idle_window(node: pd.DataFrame, start: float, end: float) -> pd.DataFrame:
     return idle[(idle["timestamp"] > end) & (idle["timestamp"] <= end + BASELINE_WINDOW_S)]
 
 
-def collect_baseline(query: QueryFn, job_id: int, tidy: pd.DataFrame, metrics: Iterable[str]) -> pd.DataFrame:
-    """Median idle-node value of each memory metric, per component, to subtract from the job's samples."""
-    memory = [name for name in metrics if METRICS[name].schema == MEM_SCHEMA]
-    columns = sorted({column for name in memory for column in METRICS[name].columns})
+def schema_baseline(query: QueryFn, job_id: int, tidy: pd.DataFrame, names: list[str]) -> list[dict]:
+    """Median idle-node value of metrics from one schema, per component."""
+    schema = METRICS[names[0]].schema
+    columns = sorted({column for name in names for column in METRICS[name].columns})
     rows = []
 
     for component_id, samples in tidy.groupby("component_id"):
-        node = query(build_node_select(columns, component_id)) if memory else pd.DataFrame()
+        node = query(build_node_select(schema, columns, component_id))
         if node.empty:
             continue
         node["timestamp"] = timestamp_to_seconds(node["timestamp"])
         window = idle_window(node, samples["timestamp"].min(), samples["timestamp"].max())
         if window.empty:
-            print(f"No idle samples within {BASELINE_WINDOW_S:.0f} s of job {job_id} on component {component_id}")
+            print(f"No idle {schema} samples within {BASELINE_WINDOW_S:.0f} s of job {job_id} on component {component_id}")
             continue
-        for name in memory:
+        for name in names:
             spec = METRICS[name]
             value = float(spec.derive(window).median())
             rows.append({"job_id": job_id, "component_id": component_id, "metric": name,
                          "unit": spec.unit, "value": value, "samples": len(window)})
+    return rows
 
+
+def collect_baseline(query: QueryFn, job_id: int, tidy: pd.DataFrame, metrics: Iterable[str]) -> pd.DataFrame:
+    """Idle-node level of every non-rate metric, to subtract from the job's samples."""
+    by_schema: dict[str, list[str]] = {}
+    for name in metrics:
+        if not METRICS[name].rate:
+            by_schema.setdefault(METRICS[name].schema, []).append(name)
+    rows = [row for names in by_schema.values() for row in schema_baseline(query, job_id, tidy, names)]
     return pd.DataFrame(rows, columns=BASELINE_COLUMNS)
 
 
@@ -281,6 +310,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--refresh-summary", action="store_true",
         help="Update an existing summary CSV's manifest columns without querying DSOS.",
     )
+    parser.add_argument(
+        "--peek", metavar="SCHEMA",
+        help="Print the columns and first rows SCHEMA holds for the manifest's first job, then exit.",
+    )
     return parser.parse_args(argv)
 
 
@@ -298,6 +331,11 @@ def main(argv: list[str] | None = None) -> None:
 
     cont = Sos.Session(args.sos_config).open(args.sos_database)
     query = partial(run_query, cont)
+
+    if args.peek:
+        rows = query(f"select * from {args.peek} where job_id == {next(iter(jobs))}")
+        print(f"{args.peek}: {len(rows)} rows\n{list(rows.columns)}\n{rows.head().to_string()}")
+        return
 
     summaries = []
     for job_id, job_cfg in jobs.items():

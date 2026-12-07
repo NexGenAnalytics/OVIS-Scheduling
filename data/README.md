@@ -8,7 +8,13 @@ manifests/manifest_<stamp>.yaml                     # what each campaign submitt
 ldms/summary.csv                                    # one row per job
 ldms/<build>/<problem>/<job_id>/ldms_metrics.csv    # LDMS samples, long format
 ldms/<build>/<problem>/<job_id>/ldms_baseline.csv   # idle node memory before or after the job
+ldms/<build>/<problem>/<job_id>/job_memory.csv      # non-LDMS per-job memory references (#53)
 ```
+
+`job_memory.csv` has one row per `job_id`, `source`, `measure`, `scope` with `value_kb`. It is only for checking LDMS against: the loader never reads it.
+
+- `cgroup`/`peak` per node (`scope` is the host): the job cgroup's peak, which includes page cache.
+- `sacct`/`max_rss` and `sacct`/`tot_rss` per step (`scope` is the step; `.0` is LAMMPS): the largest task's RSS, and the sum of every task's peak RSS.
 
 `summary.csv` columns: job and resource config from the manifest (`app`, `build`, `problem`, `nodes`, `ntasks`, `ntasks_per_node`, `omp_num_threads`, `time`, `deck_sha256`, `particle_count`, `particle_count_final`), then what the query found (`components`, `rows`, `out_csv`, `status`).
 
