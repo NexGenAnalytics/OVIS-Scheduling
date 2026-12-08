@@ -2,8 +2,8 @@ import argparse
 import json
 from pathlib import Path
 
-from predicter.job import Job
-from predicter.prediction import Predictor
+from predictor.job import Job
+from predictor.prediction import Predictor
 
 
 def main() -> None:

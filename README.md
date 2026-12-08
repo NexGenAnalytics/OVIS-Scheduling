@@ -19,7 +19,7 @@ Measured runs are committed under `data/`; see [data/README.md](data/README.md).
 CLI entry points are in `apps/<name>/src/<name>/cli.py`. Every command reads `data/` unless given `--data`.
 
 - `common`: deck parsing, the fixed deck feature vector, and run loading.
-- `predicter`: provides the shared `Predictor.predict(job) -> Prediction` API.
+- `predictor`: provides the shared `Predictor.predict(job) -> Prediction` API.
 - `similarity`: predicts from the most similar measured runs, and cross-validates that against regressors.
 - `visualizer`: plots of runs and deck variables.
 - `scheduler`: JSON prediction caller and placement drafts, to be rebuilt as a simulator.
