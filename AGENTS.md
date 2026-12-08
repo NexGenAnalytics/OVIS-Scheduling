@@ -33,9 +33,10 @@ Outputs must be JSON-serializable, because Overseer (a visualization tool in a s
 
 ## Layout
 
-- `apps/<name>/src/<name>/cli.py`: entry point of each app, installed in editable mode by `requirements.txt`.
+- `apps/<name>/src/<name>/`: app and library packages, installed in editable mode by `requirements.txt`. Command-line entry points live in `cli.py`.
   - `common`: deck parsing, the fixed deck feature vector, run loading.
   - `similarity`: the nearest-run index, the regressor baselines (`regressors.py`) and their cross-validation.
+  - `predictor`: the shared `Predictor.predict(job) -> Prediction` API.
   - `scheduler`: placement prototypes. Files prefixed `_` are drafts.
   - `visualizer`: plots of runs and deck variables.
 - `scripts/`: cluster data collection. See `scripts/README.md`. Its tests are in `scripts/tests/`.

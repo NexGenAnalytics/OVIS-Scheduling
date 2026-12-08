@@ -8,7 +8,7 @@ from common.simulation import Simulation
 from similarity.buildindex import build_index, save_index
 from similarity.profile import build_dataset
 
-from predicter.prediction import Job, Predictor, no_match
+from predictor.prediction import Job, Predictor, no_match
 
 
 class TestPrediction(unittest.TestCase):
