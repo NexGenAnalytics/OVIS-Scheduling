@@ -8,7 +8,7 @@ from common.simulation import Simulation
 from similarity.buildindex import build_index, save_index
 from similarity.profile import build_dataset
 
-from predicter.prediction import Job, Predictor
+from predicter.prediction import Job, Predictor, no_match
 
 
 class TestPrediction(unittest.TestCase):
@@ -39,7 +39,7 @@ class TestPrediction(unittest.TestCase):
         self.assertEqual(json.loads(json.dumps(prediction, allow_nan=False)), prediction)
         self.assertEqual(set(prediction), {
             "mem_peak", "mem_upper", "duration", "duration_upper", "cpu",
-            "confidence", "no_match", "neighbors",
+            "confidence", "neighbors",
         })
         self.assertAlmostEqual(prediction["mem_peak"], 1024, places=6)
         self.assertAlmostEqual(prediction["mem_upper"], 4096)
@@ -47,7 +47,7 @@ class TestPrediction(unittest.TestCase):
         self.assertAlmostEqual(prediction["duration_upper"], 37.5)
         self.assertAlmostEqual(prediction["cpu"], 4)
         self.assertEqual(prediction["confidence"], 1.0)
-        self.assertFalse(prediction["no_match"])
+        self.assertFalse(no_match(prediction))
         self.assertEqual(prediction["neighbors"], {
             resource: ["first_32k", "second_64k"]
             for resource in ("memory", "cpu", "duration")
@@ -58,10 +58,13 @@ class TestPrediction(unittest.TestCase):
         save_index(self.index, self.index_path)
         prediction = Predictor(self.index_path).predict(Job(self.deck, 32001))
 
-        self.assertTrue(prediction["no_match"])
+        self.assertTrue(no_match(prediction))
         self.assertEqual(prediction["confidence"], 2 / 3)
         self.assertIsNone(prediction["mem_peak"])
         self.assertIsNone(prediction["mem_upper"])
         self.assertEqual(prediction["neighbors"]["memory"], ["first_32k", "second_64k"])
         self.assertIsNotNone(prediction["duration"])
         self.assertIsNotNone(prediction["cpu"])
+
+        prediction["confidence"] = 1.0
+        self.assertFalse(no_match(prediction))

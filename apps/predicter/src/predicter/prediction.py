@@ -21,8 +21,13 @@ class Prediction(TypedDict):
     duration_upper: float | None # (i)
     cpu: float | None
     confidence: float # fraction of resources with usable matches
-    no_match: bool
     neighbors: dict[str, list[str]] # lists run names
+
+
+def no_match(prediction: Prediction) -> bool:
+    """Whether any resource lacks a usable match."""
+    return prediction["confidence"] < 1.0
+
 
 class Predictor:
     """Load a similarity index once and reuse it across job submissions."""
@@ -47,6 +52,5 @@ class Predictor:
             duration_upper=duration.upper if duration else None,
             cpu=cpu.predicted if cpu else None,
             confidence=len(usable) / len(matches),
-            no_match=len(usable) < len(matches),
             neighbors={name: match.neighbors for name, match in matches.items()},
         )
