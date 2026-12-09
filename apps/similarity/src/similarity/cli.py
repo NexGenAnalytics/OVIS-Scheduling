@@ -8,10 +8,10 @@ from .buildindex import build_index_main
 from .dataset import Dataset
 from .distances import DISTANCES
 from .evaluate import display_evaluation
+from .index import DEFAULT_PATH_INDEX
 from .nearest import display_nearest
 from .profile import build_dataset
 
-DEFAULT_PATH_INDEX = Path("outputs/similarity/index.joblib")
 # Deck features carry no resource config, so the index compares runs of one config only.
 REFERENCE_CONFIGURATION = (1, 48, 1)  # nodes, ntasks, omp_num_threads
 

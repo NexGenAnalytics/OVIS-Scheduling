@@ -1,4 +1,5 @@
 -e apps/common
--e apps/scheduler
 -e apps/similarity
+-e apps/predictor
+-e apps/scheduler
 -e apps/visualizer

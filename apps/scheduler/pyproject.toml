@@ -1,7 +1,9 @@
 [project]
 name = "scheduler"
 version = "0.1.0"
-dependencies = []
+dependencies = [
+  "predictor==0.1.0"
+]
 
 [project.scripts]
 scheduler = "scheduler.cli:main"
