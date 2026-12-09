@@ -3,11 +3,11 @@
 """Fetch per-job LDMS metric time series from DSOS, one un-aggregated CSV per job."""
 
 import argparse
-from collections.abc import Callable, Iterable
 from functools import partial
 from pathlib import Path
 import traceback
-from typing import NamedTuple
+# typing generics, not builtin ones: the cluster runs Python 3.6.
+from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 import pandas as pd
 import yaml
@@ -50,7 +50,7 @@ QueryFn = Callable[[str], pd.DataFrame]
 
 class MetricSpec(NamedTuple):
     schema: str
-    columns: tuple[str, ...]
+    columns: Tuple[str, ...]
     derive: Deriver
     unit: str
     # Rates of change have no idle level to subtract.
@@ -73,7 +73,7 @@ def pages(*columns: str) -> MetricSpec:
     return MetricSpec(VM_SCHEMA, columns, lambda df: sum(df[column].astype(float) for column in columns) * PAGE_KB, "kB")
 
 
-def per_second(schema: str, columns: tuple[str, ...], scale: float, unit: str) -> MetricSpec:
+def per_second(schema: str, columns: Tuple[str, ...], scale: float, unit: str) -> MetricSpec:
     """Counters summed and differentiated into a per-second rate."""
     def derive(df: pd.DataFrame) -> pd.Series:
         total = sum(df[column].astype(float) for column in columns)
@@ -88,7 +88,7 @@ def cpu_rate(*columns: str) -> MetricSpec:
 
 
 # Add a metric by adding a row here; nothing downstream needs to change.
-METRICS: dict[str, MetricSpec] = {
+METRICS: Dict[str, MetricSpec] = {
     "mem_active_kb": gauge("Active"),
     # Node-wide meminfo: anon + shmem approximates the job's resident memory on an exclusive node.
     "mem_anon_kb": gauge("AnonPages"),
@@ -107,7 +107,7 @@ METRICS: dict[str, MetricSpec] = {
 }
 
 
-def load_manifest(path: Path) -> tuple[list[str], dict[int, dict]]:
+def load_manifest(path: Path) -> Tuple[List[str], Dict[int, dict]]:
     """Validated manifest as (canonical metric names, {job_id: job config})."""
     cfg = yaml.safe_load(Path(path).read_text()) or {}
     metrics = cfg.get("metrics") or []
@@ -215,7 +215,7 @@ def idle_window(node: pd.DataFrame, start: float, end: float) -> pd.DataFrame:
     return idle[(idle["timestamp"] > end) & (idle["timestamp"] <= end + BASELINE_WINDOW_S)]
 
 
-def schema_baseline(query: QueryFn, job_id: int, tidy: pd.DataFrame, names: list[str]) -> list[dict]:
+def schema_baseline(query: QueryFn, job_id: int, tidy: pd.DataFrame, names: List[str]) -> List[dict]:
     """Median idle-node value of metrics from one schema, per component."""
     schema = METRICS[names[0]].schema
     columns = sorted({column for name in names for column in METRICS[name].columns})
@@ -240,7 +240,7 @@ def schema_baseline(query: QueryFn, job_id: int, tidy: pd.DataFrame, names: list
 
 def collect_baseline(query: QueryFn, job_id: int, tidy: pd.DataFrame, metrics: Iterable[str]) -> pd.DataFrame:
     """Idle-node level of every non-rate metric, to subtract from the job's samples."""
-    by_schema: dict[str, list[str]] = {}
+    by_schema: Dict[str, List[str]] = {}
     for name in metrics:
         if not METRICS[name].rate:
             by_schema.setdefault(METRICS[name].schema, []).append(name)
@@ -252,7 +252,7 @@ def manifest_fields(job_cfg: dict) -> dict:
     return {column: job_cfg.get(column, "") for column in MANIFEST_COLUMNS}
 
 
-def refresh_summary(summary: pd.DataFrame, jobs: dict[int, dict]) -> pd.DataFrame:
+def refresh_summary(summary: pd.DataFrame, jobs: Dict[int, dict]) -> pd.DataFrame:
     """Re-copy manifest fields (such as newly recorded particle counts) into the summary rows of these jobs."""
     fields = pd.DataFrame([{"job_id": job_id, **manifest_fields(cfg)} for job_id, cfg in jobs.items()]).set_index("job_id")
     summary = summary.set_index("job_id").astype(object)
@@ -278,7 +278,7 @@ def summarize(job_id: int, job_cfg: dict, tidy: pd.DataFrame, out_csv, status: s
     }
 
 
-def process_job(query: QueryFn, job_id: int, job_cfg: dict, metrics: list[str], data_dir: Path) -> dict:
+def process_job(query: QueryFn, job_id: int, job_cfg: dict, metrics: List[str], data_dir: Path) -> dict:
     tidy = collect_job(query, job_id, metrics)
 
     if tidy.empty:
@@ -298,7 +298,7 @@ def process_job(query: QueryFn, job_id: int, job_cfg: dict, metrics: list[str], 
     return summarize(job_id, job_cfg, tidy, out_csv, "ok")
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Write one un-aggregated CSV of LDMS metrics per job in a manifest.",
     )
@@ -317,7 +317,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: Optional[List[str]] = None) -> None:
     args = parse_args(argv)
     metrics, jobs = load_manifest(args.manifest)
     summary_csv = args.data_dir / "summary.csv"

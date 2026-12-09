@@ -55,6 +55,8 @@ python3 scripts/submit.py --dry-run                # print sbatch commands witho
 
 Never run anything that acts on the Sandia cluster: `sbatch`, `scripts/submit.py` without `--dry-run`, `scripts/query.py` against DSOS, or `scripts/build_lammps.sh`. People with cluster access run those. You may write and edit the scripts and dry-run them locally.
 
+`scripts/query.py` runs on the cluster's Python 3.6, where `sosdb` is installed. Keep it 3.6-compatible: `typing` generics (`List[str]`, `Optional[...]`) instead of `list[str]` or `X | None`, no `from __future__ import annotations`, no walrus operator, and nothing newer than pandas 1.1.5.
+
 ## Style, git and PRs
 
 - Python uses 4-space indentation.
