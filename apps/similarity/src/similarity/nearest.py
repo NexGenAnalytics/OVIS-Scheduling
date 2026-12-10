@@ -1,14 +1,16 @@
 from dataclasses import dataclass
 import math
 from pathlib import Path
+import sys
 
 import joblib
 import numpy as np
 
 from common.converters import CONVERTERS
+from common.deck_validation import UnsupportedDeck
 
 from .distances import nearest
-from .index import SimilarityIndex
+from .index import DECK_FEATURE_VERSION, SimilarityIndex
 from .profile import RESOURCES, from_targets, resource_scales
 
 UNITS = {"memory": "kB", "cpu": "cores", "duration": "s"}
@@ -26,13 +28,14 @@ class Match:
         return self.distance <= self.cutoff
 
 def load_index(path: Path) -> SimilarityIndex:
-    message = "Index uses an incompatible deck feature schema. Rebuild with 'similarity build'."
+    message = "Index uses incompatible deck features. Rebuild with 'similarity build'."
     try:
         index = joblib.load(path)
     except (AttributeError, ModuleNotFoundError) as error:
         raise ValueError(message) from error
     if (
         not isinstance(index, SimilarityIndex)
+        or getattr(index, "deck_feature_version", None) != DECK_FEATURE_VERSION
         or index.converter not in CONVERTERS
         or index.dataset.feature_names != CONVERTERS[index.converter].feature_names()
         or index.dataset.X.shape[1] != len(index.dataset.feature_names)
@@ -74,7 +77,11 @@ def display_nearest(
 ) -> None:
     index = load_index(model_path)
     inputdeck = inputdeck_path.read_text(encoding="utf-8")
-    matches = query(index, inputdeck, particle_count, k)
+    try:
+        matches = query(index, inputdeck, particle_count, k)
+    except UnsupportedDeck as error:
+        print(f"Low-confidence LAMMPS deck: {error}", file=sys.stderr)
+        return
 
     for resource, match in matches.items():
         route = f"{', '.join(match.neighbors)} (distance {match.distance:.3g}, cutoff {match.cutoff:.3g})"

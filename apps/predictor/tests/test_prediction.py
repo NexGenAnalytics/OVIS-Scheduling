@@ -68,3 +68,34 @@ class TestPrediction(unittest.TestCase):
 
         prediction["confidence"] = 1.0
         self.assertFalse(no_match(prediction))
+
+    def test_unsupported_deck_has_no_estimates_or_neighbors(self) -> None:
+        save_index(self.index, self.index_path)
+        predictor = Predictor(self.index_path)
+        examples = {
+            "include &\n other.in\n": "line 4: unsupported command include",
+            "variable i loop 3\nlabel loop\nrun 100\nnext i\njump SELF loop\n": "uses the loop style",
+            'if "1 == 1" then "run 100"\n': "unsupported command if",
+            "jump other.in\n": "unsupported command jump",
+            "run ${missing}\n": "cannot resolve ${missing} in run",
+            "variable cutoff equal ramp(1,2)\npair_style lj/cut ${cutoff}\n": "cannot resolve ${cutoff}",
+            'run 100 every 10 "include other.in"\n': "unsupported commands in run every",
+        }
+        for commands, reason in examples.items():
+            with self.subTest(commands=commands), self.assertLogs("predictor.prediction", "WARNING") as logs:
+                prediction = predictor.predict(Job(self.deck + commands, 32000))
+                self.assertIn(reason, logs.output[0])
+                self.assertEqual(json.loads(json.dumps(prediction, allow_nan=False)), prediction)
+                self.assertTrue(no_match(prediction))
+                self.assertEqual(prediction["confidence"], 0.0)
+                self.assertEqual(prediction["neighbors"], {"memory": [], "cpu": [], "duration": []})
+                for resource in ("mem_peak", "mem_upper", "duration", "duration_upper", "cpu"):
+                    self.assertIsNone(prediction[resource])
+
+    def test_static_scalar_variable_matches_equivalent_literal_deck(self) -> None:
+        save_index(self.index, self.index_path)
+        predictor = Predictor(self.index_path)
+        deck = self.deck.replace("run 100", "variable steps equal 10^2\nrun ${steps}")
+        prediction = predictor.predict(Job(deck, 32000))
+        self.assertEqual(prediction, predictor.predict(Job(self.deck, 32000)))
+        self.assertEqual(prediction["confidence"], 1.0)

@@ -1,3 +1,4 @@
+from common.deck_validation import validate_static_deck
 from common.feature import Feature
 from common.scalars import resolve_scalar, resolve_token, with_variables
 from common.settings import ATOM_MAP_STYLES, KSPACE_FIELDS, KSPACE_STYLES, base_style, define_resource_settings
@@ -248,6 +249,7 @@ def _normalize_pair_styles(values: tuple[str, ...]) -> list[float]:
 
 def define_deck(inputdeck: list[Feature]) -> list[float]:
     """Return a stable, entirely numeric model vector for an input deck."""
+    validate_static_deck(inputdeck)
     atom_mapping, long_range_settings = define_resource_settings(inputdeck)
     workload = define_workload(inputdeck)
     pair_styles = find_pair_styles(inputdeck)

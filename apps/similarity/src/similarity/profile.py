@@ -1,6 +1,10 @@
+from collections import Counter
+import logging
+
 import numpy as np
 
 from common.converters import LammpsConverter
+from common.deck_validation import UnsupportedDeck
 from common.simulation import Simulation
 
 from .dataset import Dataset
@@ -24,23 +28,34 @@ def from_targets(targets: float | np.ndarray, scales: float | np.ndarray) -> np.
     return np.exp(targets) * scales
 
 def build_dataset(simulations: list[Simulation], converter: LammpsConverter) -> Dataset:
-    if not simulations:
-        raise ValueError("No simulations to build a dataset from.")
+    included = []
+    features = []
+    excluded = Counter()
+    for simulation in simulations:
+        try:
+            vector = converter.featurize(simulation.inputdeck, simulation.particlecount)
+        except UnsupportedDeck as error:
+            excluded[simulation.name, str(error)] += 1
+            continue
+        included.append(simulation)
+        features.append(vector)
+
+    for (name, reason), count in sorted(excluded.items()):
+        logging.getLogger(__name__).warning("Excluded %s (%d runs): %s", name, count, reason)
+    if not included:
+        raise ValueError("No supported simulations to build a dataset from.")
     return Dataset(
-        names=[simulation.name for simulation in simulations],
-        families=[family_of(simulation.name) for simulation in simulations],
-        X=np.asarray([
-            converter.featurize(simulation.inputdeck, simulation.particlecount)
-            for simulation in simulations
-        ], dtype=float),
+        names=[simulation.name for simulation in included],
+        families=[family_of(simulation.name) for simulation in included],
+        X=np.asarray(features, dtype=float),
         # The log target needs a positive duration; sub-second runs round down to 0.
         observed=np.asarray([
             [simulation.maxmemory, simulation.maxcpu, max(simulation.totaltime, 1)]
-            for simulation in simulations
+            for simulation in included
         ], dtype=float),
         scales=np.asarray([
             resource_scales(converter, simulation.inputdeck, simulation.particlecount)
-            for simulation in simulations
+            for simulation in included
         ], dtype=float),
         feature_names=converter.feature_names(),
     )
