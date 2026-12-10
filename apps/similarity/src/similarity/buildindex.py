@@ -6,7 +6,7 @@ import numpy as np
 from .dataset import Dataset
 from .distances import DISTANCES
 from .evaluate import CUTOFF_PERCENTILE, out_of_fold_nearest
-from .index import SimilarityIndex
+from .index import DECK_FEATURE_VERSION, SimilarityIndex
 from .profile import RESOURCES
 
 def build_index(dataset: Dataset, distance: str) -> SimilarityIndex:
@@ -16,7 +16,7 @@ def build_index(dataset: Dataset, distance: str) -> SimilarityIndex:
         nearest_distances = out_of_fold_nearest(dataset, distance, resource)
         cutoffs[name] = float(np.percentile(nearest_distances, CUTOFF_PERCENTILE))
         fitted[name] = DISTANCES[distance]().fit(dataset.X, targets[:, resource])
-    return SimilarityIndex("lammps", dataset, distance, fitted, cutoffs)
+    return SimilarityIndex("lammps", dataset, distance, fitted, cutoffs, DECK_FEATURE_VERSION)
 
 def save_index(index: SimilarityIndex, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)

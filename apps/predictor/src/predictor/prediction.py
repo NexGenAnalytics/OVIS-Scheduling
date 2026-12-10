@@ -1,9 +1,12 @@
+import logging
 import math
 from pathlib import Path
 from typing import TypedDict
 
+from common.deck_validation import UnsupportedDeck
 from similarity.index import DEFAULT_PATH_INDEX
 from similarity.nearest import load_index, query
+from similarity.profile import RESOURCES
 
 from .job import Job
 
@@ -36,7 +39,11 @@ class Predictor:
         self._index = load_index(index_path)
 
     def predict(self, job: Job) -> Prediction:
-        matches = query(self._index, job.deck, job.particle_count, k=3)
+        try:
+            matches = query(self._index, job.deck, job.particle_count, k=3)
+        except UnsupportedDeck as error:
+            logging.getLogger(__name__).warning("Low-confidence LAMMPS deck: %s", error)
+            matches = {}
         usable = {
             name: match for name, match in matches.items()
             if match.matched and math.isfinite(match.predicted) and math.isfinite(match.upper)
@@ -51,6 +58,6 @@ class Predictor:
             duration=duration.predicted if duration else None,
             duration_upper=duration.upper if duration else None,
             cpu=cpu.predicted if cpu else None,
-            confidence=len(usable) / len(matches),
-            neighbors={name: match.neighbors for name, match in matches.items()},
+            confidence=len(usable) / len(RESOURCES),
+            neighbors={name: matches[name].neighbors if name in matches else [] for name in RESOURCES},
         )

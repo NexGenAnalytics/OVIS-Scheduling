@@ -13,10 +13,12 @@ def parse_baseline(content: str) -> dict[int, dict[str, float]]:
         baseline[comp_id][row["metric"]] = float(row["value"])
     return dict(baseline)
 
-def parse_inputdeck_commands(content: str) -> Iterator[tuple[str, list[str]]]:
+def _parse_features(content: str) -> Iterator[Feature]:
     pending = ""
 
     for line_number, line in enumerate(content.splitlines(), start=1):
+        if not pending:
+            first_line = line_number
         # LAMMPS joins lines ending in '&' before tokenizing the command.
         if line.rstrip().endswith("&"):
             pending += line.rstrip()[:-1] + " "
@@ -25,20 +27,24 @@ def parse_inputdeck_commands(content: str) -> Iterator[tuple[str, list[str]]]:
         try:
             tokens = shlex.split(line, comments=True, posix=True)
         except ValueError as error:
-            raise ValueError(f"Invalid input-deck {line_number}") from error
+            raise ValueError(f"Invalid input-deck line {first_line}") from error
 
         if not tokens:
             continue
 
         command, *arguments = tokens
 
-        yield command, arguments
+        yield Feature(command, arguments, first_line)
 
     if pending:
         raise ValueError("Unterminated input-deck continuation")
 
+def parse_inputdeck_commands(content: str) -> Iterator[tuple[str, list[str]]]:
+    for feature in _parse_features(content):
+        yield feature.command, feature.arguments
+
 def parse_inputdeck(content: str) -> list[Feature]:
-    return [Feature(command, arguments) for command, arguments in parse_inputdeck_commands(content)]
+    return list(_parse_features(content))
 
 def deck_variables(inputdeck: list[Feature]) -> dict[str, str]:
     """First value of each `variable` command, by variable name."""
