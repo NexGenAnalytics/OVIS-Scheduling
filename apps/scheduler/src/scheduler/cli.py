@@ -14,6 +14,10 @@ def main() -> None:
     predict = commands.add_parser("predict", help="Print a JSON prediction for a LAMMPS deck.")
     predict.add_argument("--input", type=Path, required=True)
     predict.add_argument("--particle-count", type=float, required=True)
+    predict.add_argument(
+        "--memory-budget-kb", type=int, required=True, help="Job memory available above idle per node."
+    )
+    predict.add_argument("--cores-per-node", type=int, default=48, help="Node core count (default: 48).")
     args = parser.parse_args()
 
     if args.command is None:
@@ -22,7 +26,8 @@ def main() -> None:
 
     try:
         job = Job(args.input.read_text(encoding="utf-8"), args.particle_count)
-        prediction = Predictor().predict(job)
+        predictor = Predictor(memory_budget_kb=args.memory_budget_kb, cores_per_node=args.cores_per_node)
+        prediction = predictor.predict(job)
     except (OSError, ValueError) as error:
         predict.error(str(error))
 

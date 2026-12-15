@@ -51,5 +51,4 @@ MODEL_FACTORIES = {
     "ridge": create_ridge,
     "mlp": create_mlp,
     "random_forest": create_random_forest,
-    "extra_trees": create_extra_trees,
 }

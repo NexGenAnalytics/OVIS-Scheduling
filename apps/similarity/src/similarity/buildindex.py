@@ -4,19 +4,26 @@ import joblib
 import numpy as np
 
 from .dataset import Dataset
-from .distances import DISTANCES
-from .evaluate import CUTOFF_PERCENTILE, out_of_fold_nearest
+from .distances import DISTANCES, ForestProximity
+from .evaluate import distance_cutoff
 from .index import SimilarityIndex
 from .profile import RESOURCES
+from .regressors import create_extra_trees
 
 def build_index(dataset: Dataset, distance: str) -> SimilarityIndex:
     targets = dataset.targets
-    fitted, cutoffs = {}, {}
+    names = np.asarray(dataset.names)
+    fitted, cutoffs, regressors = {}, {}, {}
     for resource, name in enumerate(RESOURCES):
-        nearest_distances = out_of_fold_nearest(dataset, distance, resource)
-        cutoffs[name] = float(np.percentile(nearest_distances, CUTOFF_PERCENTILE))
-        fitted[name] = DISTANCES[distance]().fit(dataset.X, targets[:, resource])
-    return SimilarityIndex("lammps", dataset, distance, fitted, cutoffs)
+        y = targets[:, resource]
+        cutoffs[name] = distance_cutoff(dataset.X, y, names, distance)
+        model = DISTANCES[distance]().fit(dataset.X, y)
+        fitted[name] = model
+        if isinstance(model, ForestProximity):
+            regressors[name] = model.forest_
+        else:
+            regressors[name] = create_extra_trees().fit(dataset.X, y)
+    return SimilarityIndex("lammps", dataset, distance, fitted, cutoffs, regressors)
 
 def save_index(index: SimilarityIndex, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
