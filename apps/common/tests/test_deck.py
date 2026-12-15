@@ -2,7 +2,6 @@ import math
 from pathlib import Path
 import unittest
 
-from common.deck_validation import UnsupportedDeck
 from common.decker import DECK_FEATURE_NAMES, define_deck, find_total_steps
 from common.parsing import parse_inputdeck
 
@@ -32,19 +31,14 @@ class TestDeckSchema(unittest.TestCase):
                 self.assertEqual(len(values), len(DECK_FEATURE_NAMES))
                 self.assertTrue(all(math.isfinite(value) for value in values))
 
-    def test_supported_bundled_decks_share_the_schema(self) -> None:
+    def test_bundled_decks_share_the_schema(self) -> None:
         decks = sorted(DECKS.glob("in.*"))
-        supported = 0
+        self.assertTrue(decks)
         for path in decks:
             with self.subTest(deck=path.name):
-                try:
-                    values = vector(path.read_text())
-                except UnsupportedDeck:
-                    continue
-                supported += 1
+                values = vector(path.read_text())
                 self.assertEqual(len(values), len(DECK_FEATURE_NAMES))
                 self.assertTrue(all(math.isfinite(value) for value in values))
-        self.assertGreater(supported, 0)
 
     def test_total_steps_follow_command_order(self) -> None:
         # Duration is normalized by atom-steps, so miscounted steps skew every duration prediction.

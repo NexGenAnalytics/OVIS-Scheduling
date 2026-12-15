@@ -28,6 +28,7 @@ CLI entry points are in `apps/<name>/src/<name>/cli.py`. Every command reads `da
 similarity evaluate                        # accuracy of every neighbor method and regressor
 similarity build --distance forest         # save the index to outputs/similarity/index.joblib
 similarity nearest --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000 --k 3
+
 scheduler predict --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000
 
 visualizer --hmemory                       # histogram of peak job memory (also --hcpu)

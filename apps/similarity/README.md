@@ -4,7 +4,7 @@ Predicts a deck's peak memory, CPU and duration from the most similar measured r
 
 ## How a prediction is made
 
-1. A static check flags unsupported commands such as `include`, `if`, `jump`, loops and variable references that the feature extractor cannot resolve. These decks get a low-confidence diagnostic with the source line. The predictor returns zero confidence and empty estimates. Supported decks are parsed into the fixed feature vector (`DECK_FEATURE_NAMES` plus particle count).
+1. A static check flags `include`, `if`, `jump`, loops and references to undefined variables. Defined variables only need a static numeric value where the extractor reads a number, such as a run length or cutoff. For example, a per-atom molecule ID in `set group all mol v_bid` can be computed at runtime. Unsupported decks get a diagnostic with the source line, zero confidence and empty estimates. Supported decks are parsed into the fixed feature vector (`DECK_FEATURE_NAMES` plus particle count).
 2. For each resource, a fitted distance ranks every known run by similarity to the deck.
 3. The prediction is the inverse-distance-weighted average of the `k` nearest runs' targets. Memory and CPU are predicted directly; duration is predicted per atom-step and scaled back by the deck's particle count times its total steps.
 4. If even the nearest run is farther than the resource's cutoff, the answer is "no good match". The cutoff is the 90th percentile of nearest-run distances when each deck is held out, so about 10% of new variants of known families are flagged.
