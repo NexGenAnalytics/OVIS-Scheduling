@@ -28,13 +28,19 @@ CLI entry points are in `apps/<name>/src/<name>/cli.py`. Every command reads `da
 similarity evaluate                        # accuracy of every neighbor method and regressor
 similarity build --distance forest         # save the index to outputs/similarity/index.joblib
 similarity nearest --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000 --k 3
-scheduler predict --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000
+
+scheduler predict --input data/input-decks/lammps/in.lj_base_256k_160k --particle-count 256000 \
+    --memory-budget-kb 180000000 --cores-per-node 48
 
 visualizer --hmemory                       # histogram of peak job memory (also --hcpu)
 visualizer --xy nx maxmemory              # a deck variable or run measure against another
 visualizer --correlation                   # Spearman correlations between deck variables
 visualizer --file data/ldms/cpu_mpi_omp/lj_base_256k_160k/10932163/ldms_metrics.csv
 ```
+
+Run `similarity build` before predicting, including when upgrading an index that predates the fallback models. Set `--memory-budget-kb` to the memory available to jobs above the node's idle baseline. The example uses an illustrative budget. The core count defaults to 48.
+
+The JSON prediction records a [tier per resource](apps/similarity/README.md#prediction-fallbacks) in `tiers`. The scheduler reserves `mem_upper`. If any resource needs the `full_node` fallback, this reserves at least the whole node.
 
 ## Results
 
@@ -43,9 +49,11 @@ visualizer --file data/ldms/cpu_mpi_omp/lj_base_256k_160k/10932163/ldms_metrics.
 | Held out | Method | Memory | Duration |
 |---|---|---|---|
 | Deck | `forest k=3` | 0.9% / 92% / 5.5% | 13.6% / 58% / 21% |
+| Deck | `forest k=3 + extra_trees` | 0.9% / 92% / 5.5% | 14.1% / 58% / 21% |
 | Deck | `regressor extra_trees` | 1.3% / 90% / 5.5% | 16.4% / 57% / 22% |
 | Deck | `regressor mlp` | 4.1% / 82% / 8.7% | 24.7% / 46% / 27% |
 | Family | `forest k=3` | 2.0% / 88% / 5.5% | 25.6% / 44% / 27% |
+| Family | `forest k=3 + extra_trees` | 1.7% / 85% / 5.0% | 24.1% / 44% / 28% |
 | Family | `regressor extra_trees` | 2.3% / 82% / 5.0% | 23.1% / 43% / 29% |
 | Family | `regressor mlp` | 6.0% / 73% / 16.0% | 51.6% / 31% / 49% |
 

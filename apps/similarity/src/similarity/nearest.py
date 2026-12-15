@@ -15,18 +15,24 @@ UNITS = {"memory": "kB", "cpu": "cores", "duration": "s"}
 
 @dataclass(frozen=True)
 class Match:
+    """A resource estimate. Only a usable neighbor prediction counts as a match."""
+
     neighbors: list[str]
     distance: float
     cutoff: float
     predicted: float
     upper: float
+    matched: bool
 
-    @property
-    def matched(self) -> bool:
-        return self.distance <= self.cutoff
+def valid_estimate(predicted: float, upper: float) -> bool:
+    return 0 < predicted <= upper < math.inf
+
+def _scaled_estimate(target: float, upper: float, scale: float) -> tuple[float, float]:
+    # Rounding can put the average just above the largest individual target.
+    return float(from_targets(target, scale)), float(from_targets(max(upper, target), scale))
 
 def load_index(path: Path) -> SimilarityIndex:
-    message = "Index uses an incompatible deck feature schema. Rebuild with 'similarity build'."
+    message = "Incompatible similarity index. Rebuild with 'similarity build'."
     try:
         index = joblib.load(path)
     except (AttributeError, ModuleNotFoundError) as error:
@@ -34,6 +40,7 @@ def load_index(path: Path) -> SimilarityIndex:
     if (
         not isinstance(index, SimilarityIndex)
         or index.converter not in CONVERTERS
+        or set(getattr(index, "regressors", {})) != set(RESOURCES)
         or index.dataset.feature_names != CONVERTERS[index.converter].feature_names()
         or index.dataset.X.shape[1] != len(index.dataset.feature_names)
     ):
@@ -59,13 +66,21 @@ def query(
         distances = index.fitted[name].pairwise(x, index.dataset.X)[0]
         resource_targets = targets[:, resource]
         target, indices = nearest(distances, resource_targets, k)
-        upper = max(target, resource_targets[indices].max())
+        distance = float(distances[indices[0]])
+        cutoff = index.cutoffs[name]
+        predicted, upper = _scaled_estimate(target, resource_targets[indices].max(), scales[resource])
+        matched = distance <= cutoff and valid_estimate(predicted, upper)
+        if not matched:
+            # Trees predict log targets, so average before undoing the log and job scaling.
+            votes = np.array([tree.predict(x)[0] for tree in index.regressors[name].estimators_])
+            predicted, upper = _scaled_estimate(votes.mean(), votes.max(), scales[resource])
         matches[name] = Match(
             neighbors=[index.dataset.names[i] for i in indices],
-            distance=float(distances[indices[0]]),
-            cutoff=index.cutoffs[name],
-            predicted=float(from_targets(target, scales[resource])),
-            upper=float(from_targets(upper, scales[resource])),
+            distance=distance,
+            cutoff=cutoff,
+            predicted=predicted,
+            upper=upper,
+            matched=matched,
         )
     return matches
 
