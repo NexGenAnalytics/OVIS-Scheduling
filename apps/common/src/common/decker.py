@@ -1,3 +1,4 @@
+from common.deck_validation import read_scalar, resolved_arguments, validate_static_deck
 from common.feature import Feature
 from common.scalars import resolve_scalar, resolve_token, with_variables
 from common.settings import ATOM_MAP_STYLES, KSPACE_FIELDS, KSPACE_STYLES, base_style, define_resource_settings
@@ -115,7 +116,9 @@ def find_interaction_cutoff(inputdeck: list[Feature]) -> list[float]:
     hybrid = False
 
     for feature, variables in with_variables(inputdeck):
-        arguments = [resolve_token(value, variables) or value for value in feature.arguments]
+        if feature.command not in ("pair_style", "pair_coeff"):
+            continue
+        arguments = resolved_arguments(feature, variables)
 
         candidates = []
         if feature.command == "pair_style":
@@ -142,7 +145,7 @@ def find_interaction_cutoff(inputdeck: list[Feature]) -> list[float]:
             candidates.extend(values[i] for i in positions if i < len(values))
 
         for candidate in candidates:
-            value = resolve_scalar(candidate, variables)
+            value = read_scalar(candidate, variables)
             if value is not None and value > 0:
                 cutoffs.append(value)
 
@@ -175,7 +178,7 @@ def find_density(inputdeck: list[Feature]) -> list[float]:
         if feature.command == "lattice" and len(arguments) >= 2:
             if arguments[0] == "none":
                 continue
-            density = resolve_scalar(arguments[1], variables)
+            density = read_scalar(arguments[1], variables, feature)
             if density is not None and density > 0:
                 return [density, 1.0]
             return [0.0, 0.0]
@@ -248,6 +251,7 @@ def _normalize_pair_styles(values: tuple[str, ...]) -> list[float]:
 
 def define_deck(inputdeck: list[Feature]) -> list[float]:
     """Return a stable, entirely numeric model vector for an input deck."""
+    validate_static_deck(inputdeck)
     atom_mapping, long_range_settings = define_resource_settings(inputdeck)
     workload = define_workload(inputdeck)
     pair_styles = find_pair_styles(inputdeck)

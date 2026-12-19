@@ -68,3 +68,45 @@ class TestPrediction(unittest.TestCase):
 
         prediction["confidence"] = 1.0
         self.assertFalse(no_match(prediction))
+
+    def test_unsupported_deck_has_no_estimates_or_neighbors(self) -> None:
+        save_index(self.index, self.index_path)
+        predictor = Predictor(self.index_path)
+        examples = {
+            "include &\n other.in\n": "line 4: unsupported command include",
+            "variable i loop 3\nlabel loop\nrun 100\nnext i\njump SELF loop\n": "uses the loop style",
+            'if "1 == 1" then "run 100"\n': "unsupported command if",
+            "jump other.in\n": "unsupported command jump",
+            "run ${missing}\n": "cannot resolve ${missing} in run",
+            "set group all mol v_bid\nvariable bid atom x\n": "line 4: cannot resolve v_bid in set",
+            "variable q atom x\nvariable q delete\nset group all charge v_q\n": "line 6: cannot resolve v_q in set",
+            "variable x atom 2*v_missing\n": "cannot resolve v_missing in variable x",
+            "variable n equal ramp(1,2)\nrun v_n\n": "line 5: cannot resolve v_n in run",
+            "variable cutoff equal ramp(1,2)\npair_style lj/cut ${cutoff}\n": "cannot resolve ${cutoff}",
+            "variable t equal ramp(1,2)\nfix 1 all nvt temp v_t 1 1\nrun 10\n": "line 5: cannot resolve v_t in fix",
+            'run 100 every 10 "include other.in"\n': "unsupported commands in run every",
+        }
+        for commands, reason in examples.items():
+            with self.subTest(commands=commands), self.assertLogs("predictor.prediction", "WARNING") as logs:
+                prediction = predictor.predict(Job(self.deck + commands, 32000))
+                self.assertIn(reason, logs.output[0])
+                self.assertEqual(json.loads(json.dumps(prediction, allow_nan=False)), prediction)
+                self.assertTrue(no_match(prediction))
+                self.assertEqual(prediction["confidence"], 0.0)
+                self.assertEqual(prediction["neighbors"], {"memory": [], "cpu": [], "duration": []})
+                for resource in ("mem_peak", "mem_upper", "duration", "duration_upper", "cpu"):
+                    self.assertIsNone(prediction[resource])
+
+    def test_static_scalar_variable_matches_equivalent_literal_deck(self) -> None:
+        save_index(self.index, self.index_path)
+        predictor = Predictor(self.index_path)
+        deck = self.deck.replace("run 100", "variable steps equal 10^2\nrun ${steps}")
+        prediction = predictor.predict(Job(deck, 32000))
+        self.assertEqual(prediction, predictor.predict(Job(self.deck, 32000)))
+        self.assertEqual(prediction["confidence"], 1.0)
+
+    def test_string_index_variable_matches_literal_style(self) -> None:
+        save_index(self.index, self.index_path)
+        predictor = Predictor(self.index_path)
+        deck = self.deck.replace("units lj", "variable system index lj\nunits ${system}")
+        self.assertEqual(predictor.predict(Job(deck, 32000)), predictor.predict(Job(self.deck, 32000)))

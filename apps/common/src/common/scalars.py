@@ -6,6 +6,8 @@ import re
 
 from common.feature import Feature
 
+BRACED_VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}")
+
 def resolve_token(value: str, variables: dict[str, str]) -> str | None:
     """Resolve scalar variable aliases without evaluating input-deck code."""
     seen = set()
@@ -38,7 +40,7 @@ def resolve_scalar(value: str, variables: dict[str, str]) -> float | None:
         expression = expression.strip()
         if expression.startswith("$(") and expression.endswith(")"):
             expression = expression[2:-1]
-        expression = re.sub(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}", r"v_\1", expression)
+        expression = BRACED_VARIABLE.sub(r"v_\1", expression)
         tree = ast.parse(expression.replace("^", "**"), mode="eval")
         if sum(1 for _ in ast.walk(tree)) > 128:
             raise ValueError("Expression too large")
@@ -89,7 +91,7 @@ def update_variable(arguments: list[str], variables: dict[str, str]) -> None:
             return resolved if len(resolved) <= 4096 else token
 
         # ${name} substitutes now; v_name in equal expressions is evaluated later.
-        variables[name] = re.sub(r"\$\{[A-Za-z_][A-Za-z_0-9]*\}", substitute, expression)
+        variables[name] = BRACED_VARIABLE.sub(substitute, expression)
     else:
         variables.pop(name, None)
 

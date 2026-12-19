@@ -2,8 +2,9 @@
 
 import math
 
+from common.deck_validation import read_scalar, resolved_arguments
 from common.feature import Feature
-from common.scalars import resolve_scalar, resolve_token, with_variables
+from common.scalars import resolve_scalar, with_variables
 
 ATOM_MAP_STYLES = ("none", "array", "hash", "auto", "other", "missing")
 KSPACE_STYLES = ("none", "ewald", "pppm", "pppm/cg", "pppm/disp", "msm", "other")
@@ -37,7 +38,7 @@ def _numeric_vector(fields: tuple[str, ...], settings: dict[str, float | None]) 
 
 
 def _number(value: str, *, integer: bool = False, minimum: float = 0.0) -> float | None:
-    number = resolve_scalar(value, {})
+    number = read_scalar(value, {})
     if number is None or number < minimum or (integer and not number.is_integer()):
         return None
     return number
@@ -80,8 +81,10 @@ def define_resource_settings(inputdeck: list[Feature]) -> tuple[list[float], lis
     for feature, variables in with_variables(inputdeck):
         if feature.command == "run":
             break
-        arguments = [str(number) if (number := resolve_scalar(value, variables)) is not None
-                     else resolve_token(value, variables) or value for value in feature.arguments]
+        if feature.command not in ("atom_style", "atom_modify", "kspace_style", "kspace_modify"):
+            continue
+        arguments = [str(number) if (number := resolve_scalar(value, variables)) is not None else value
+                     for value in resolved_arguments(feature, variables)]
         if feature.command == "atom_style" and arguments:
             atom_style = arguments
         elif feature.command == "atom_modify":

@@ -8,8 +8,9 @@ model inputs. Unsupported syntax stays unknown rather than becoming a hash.
 from collections import Counter
 import re
 
+from common.deck_validation import read_scalar, resolved_arguments
 from common.feature import Feature
-from common.scalars import resolve_scalar, resolve_token, update_variable
+from common.scalars import resolve_scalar, update_variable
 from common.settings import base_style, parse_options
 
 FIX_STYLES = (
@@ -140,7 +141,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
     sampled = False
 
     def put(field: str, *values: str) -> None:
-        numbers[field] = [resolve_scalar(value, variables) for value in values]
+        numbers[field] = [read_scalar(value, variables) for value in values]
 
     def category(field: str, *values: str) -> None:
         categories[field] = set(values)
@@ -157,7 +158,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
         snapshot_categories = {key: set(values) for key, values in categories.items()}
 
         def add(field: str, values: list[str]) -> None:
-            snapshot_numbers.setdefault(field, []).extend(resolve_scalar(v, variables) for v in values)
+            snapshot_numbers.setdefault(field, []).extend(read_scalar(v, {}) for v in values)
 
         for command, definitions in active.items():
             counts: Counter[str] = Counter()
@@ -253,7 +254,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
             elif feature.arguments:
                 atom_variables.pop(feature.arguments[0], None)
             continue
-        args = [resolve_token(value, variables) or value for value in feature.arguments]
+        args = resolved_arguments(feature, variables)
         frozen = [str(n) if (n := resolve_scalar(v, variables)) is not None else v for v in args]
         if command in ("run", "minimize"):
             if command == "run":
@@ -333,13 +334,14 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
                 category("box_units", region[region.index("units") + 1] if "units" in region[:-1] else "lattice")
             if len(region) >= 7 and region[0] in ("block", "prism"):
                 for index, axis in enumerate("xyz"):
-                    put(f"box_{axis}", f"({region[2 + 2 * index]})-({region[1 + 2 * index]})")
+                    low, high = (read_scalar(v, variables) for v in region[1 + 2 * index:3 + 2 * index])
+                    put(f"box_{axis}", f"({high})-({low})")
                 if region[0] == "prism" and len(region) >= 10:
                     for field, value in zip(("tilt_xy", "tilt_xz", "tilt_yz"), region[7:10]): put(field, value)
         elif command == "replicate" and len(args) >= 3:
             for axis, value in zip("xyz", args):
                 length = numbers.get(f"box_{axis}", [None])[0]
-                put(f"box_{axis}", f"({length})*({value})")
+                put(f"box_{axis}", f"({length})*({read_scalar(value, variables)})")
         elif command == "mass" and len(args) >= 2:
             coefficients["mass"][(args[0],)] = frozen[1:2]
         elif command == "pair_style":
@@ -362,6 +364,9 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
         elif command == "set" and len(args) >= 4:
             for key, values in parse_options(frozen[2:], {"charge": 1, "diameter": 1, "density": 1, "type": 1, "mol": 1, "type/fraction": 3}):
                 if key in ("charge", "diameter", "density"):
+                    # Per-atom assignments have no single value for this setting.
+                    if values[0].startswith("v_") and values[0][2:] in atom_variables:
+                        values = []
                     coefficients["set"][tuple(args[:2]) + (key,)] = values
                 elif key == "type/fraction":
                     coefficients["set"][tuple(args[:2]) + (key,)] = values[1:2]
@@ -370,7 +375,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
             # regular topology spacing (e.g. chain ends), independent of variable IDs.
             expression = atom_variables.get(args[2], "")
             for term in re.findall(r"(?:%|/)\s*(v_[A-Za-z_][A-Za-z_0-9]*|[0-9.]+)", expression):
-                value = resolve_scalar(term, variables)
+                value = read_scalar(term, variables, feature)
                 if value is not None:
                     numbers.setdefault("topology_spacing", []).append(value)
         elif command == "pair_modify":
@@ -385,8 +390,8 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
             for key, values in parse_options(args, {"lj": 3, "coul": 3, "lj/coul": 3, "fene": 0, "amber": 0, "charmm": 0, "dreiding": 0, "angle": 1, "dihedral": 1, "one/five": 1}):
                 presets = {"fene": ([0, 1, 1], [0, 1, 1]), "amber": ([0, 0, 0.5], [0, 0, 5/6]), "charmm": ([0, 0, 0], [0, 0, 0]), "dreiding": ([0, 0, 1], [0, 0, 1])}
                 for kind in ("lj", "coul"):
-                    weights = presets[key][kind == "coul"] if key in presets else values if key in (kind, "lj/coul") else []
-                    for i, weight in enumerate(weights): put(f"special_{kind}_{i + 1}", str(weight))
+                    weights = map(str, presets[key][kind == "coul"]) if key in presets else values if key in (kind, "lj/coul") else []
+                    for i, weight in enumerate(weights): put(f"special_{kind}_{i + 1}", weight)
         elif command == "velocity" and len(args) >= 3 and args[1] == "create":
             put("velocity_temperature", args[2])
             for key, values in parse_options(args[4:], dict.fromkeys(("dist", "loop", "mom", "rot", "temp", "bias", "sum", "units"), 1)):
@@ -399,7 +404,7 @@ def define_workload(inputdeck: list[Feature]) -> dict[str, list[float]]:
             for key, values in parse_options(args, dict.fromkeys(("flush", "lost", "lost/bond", "norm", "temp", "press", "line"), 1)):
                 if key == "flush": put("thermo_flush", {"yes": "1", "no": "0"}.get(values[0], values[0]))
         elif command == "dump_modify" and len(args) >= 3:
-            for key, values in parse_options(args[1:], dict.fromkeys(("every", "buffer", "sort", "append", "flush", "first", "pad"), 1)):
+            for key, values in parse_options(frozen[1:], dict.fromkeys(("every", "buffer", "sort", "append", "flush", "first", "pad"), 1)):
                 if key == "every" and args[0] in active["dump"]:
                     active["dump"][args[0]][2] = values[0]
                 elif key == "buffer": put("dump_buffer", {"yes": "1", "no": "0"}.get(values[0], values[0]))
